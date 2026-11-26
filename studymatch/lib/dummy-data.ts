@@ -1,0 +1,11 @@
+export const students = [
+  { id: "nadia", name: "Nadia Putri", initials: "NP", major: "Informatika", university: "Universitas Indonesia", bio: "Lagi belajar React dan cari teman diskusi buat persiapan UTS. Belajar bareng lebih seru!", subjects: ["React", "UI/UX", "Algoritma"], color: "bg-indigo-100 text-indigo-700" },
+  { id: "raka", name: "Raka Pratama", initials: "RP", major: "Sistem Informasi", university: "Universitas Gadjah Mada", bio: "Suka eksplorasi data dan bikin project kecil. Yuk, saling berbagi insight!", subjects: ["Python", "Data Science", "SQL"], color: "bg-emerald-100 text-emerald-700" },
+  { id: "dinda", name: "Dinda Ayu", initials: "DA", major: "Desain Komunikasi Visual", university: "Institut Teknologi Bandung", bio: "Cari teman brainstorming dan eksplorasi desain produk digital.", subjects: ["Figma", "UI/UX", "Desain"], color: "bg-rose-100 text-rose-700" },
+];
+
+export const studyGroups = [
+  { title: "Ngoding bareng", subject: "React & Web Development", members: 12, schedule: "Sabtu · 10.00 WIB", initials: "</>", color: "bg-indigo-100 text-indigo-700" },
+  { title: "Data Study Club", subject: "Python & Data Science", members: 8, schedule: "Minggu · 13.00 WIB", initials: "Py", color: "bg-emerald-100 text-emerald-700" },
+  { title: "Design & Discuss", subject: "UI/UX & Product Design", members: 15, schedule: "Rabu · 19.00 WIB", initials: "Aa", color: "bg-rose-100 text-rose-700" },
+];
