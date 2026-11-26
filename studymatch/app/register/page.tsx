@@ -5,7 +5,7 @@ import { useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { PageHeading } from "@/components/page-heading";
 
-const inputClass = "w-full rounded-xl border px-4 py-3 text-base focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600";
+const inputClass = "min-h-12 w-full rounded-2xl border border-slate-200 px-4 py-3 text-base focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600";
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -29,9 +29,9 @@ export default function RegisterPage() {
   }
 
   return (
-    <div className="mx-auto max-w-md">
+    <div className="px-1 py-3">
       <PageHeading title="Mulai perjalanan belajarmu" description="Daftar dan temukan teman belajar yang cocok denganmu." />
-      <form onSubmit={register} onChange={() => setError("")} className="space-y-5 rounded-2xl border bg-white p-6 sm:p-8">
+      <form onSubmit={register} onChange={() => setError("")} className="space-y-5">
         <div>
           <label htmlFor="name" className="mb-2 block text-sm font-medium">Nama</label>
           <input id="name" name="name" autoComplete="name" required maxLength={60} placeholder="Nama kamu" className={inputClass} />
@@ -51,7 +51,7 @@ export default function RegisterPage() {
         </div>
         {error && <p id="register-error" role="alert" className="text-sm text-red-600">{error}</p>}
         <p id="demo-note" className="text-sm leading-relaxed text-slate-500">Mode demo: akun belum dibuat dan data tidak dikirim atau disimpan.</p>
-        <button type="submit" aria-describedby="demo-note" className="w-full rounded-xl bg-indigo-600 px-5 py-3 font-semibold text-white hover:bg-indigo-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600">Daftar</button>
+        <button type="submit" aria-describedby="demo-note" className="min-h-12 w-full rounded-2xl bg-indigo-600 px-5 py-3 font-semibold text-white hover:bg-indigo-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600">Daftar</button>
         <p className="text-center text-sm text-slate-500">Sudah punya akun? <Link href="/login" className="font-medium text-indigo-600 underline">Masuk</Link></p>
       </form>
     </div>

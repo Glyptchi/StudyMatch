@@ -14,12 +14,12 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="mx-auto max-w-md">
+    <div className="flex min-h-full flex-col justify-center px-1 py-3">
       <PageHeading
         title="Selamat datang kembali!"
         description="Masuk dan temukan teman untuk belajar bareng."
       />
-      <form onSubmit={login} className="space-y-5 rounded-2xl border bg-white p-6 sm:p-8">
+      <form onSubmit={login} className="space-y-5">
         <div>
           <label htmlFor="email" className="mb-2 block text-sm font-medium">Email</label>
           <input
@@ -29,7 +29,7 @@ export default function LoginPage() {
             autoComplete="username"
             required
             placeholder="nama@example.com"
-            className="w-full rounded-xl border px-4 py-3 text-base focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+            className="min-h-12 w-full rounded-2xl border border-slate-200 px-4 py-3 text-base focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
           />
         </div>
         <div>
@@ -41,7 +41,7 @@ export default function LoginPage() {
             autoComplete="current-password"
             required
             placeholder="Isi password dummy"
-            className="w-full rounded-xl border px-4 py-3 text-base focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+            className="min-h-12 w-full rounded-2xl border border-slate-200 px-4 py-3 text-base focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
           />
         </div>
         <p id="demo-note" className="text-sm leading-relaxed text-slate-500">
@@ -50,7 +50,7 @@ export default function LoginPage() {
         <button
           type="submit"
           aria-describedby="demo-note"
-          className="w-full rounded-xl bg-indigo-600 px-5 py-3 font-semibold text-white hover:bg-indigo-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+          className="min-h-12 w-full rounded-2xl bg-indigo-600 px-5 py-3 font-semibold text-white hover:bg-indigo-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
         >
           Masuk
         </button>

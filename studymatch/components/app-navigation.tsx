@@ -15,12 +15,12 @@ const links = [
 export function AppNavigation() {
   const pathname = usePathname();
   return (
-    <nav aria-label="Navigasi utama" className="fixed inset-x-0 bottom-0 z-20 border-t bg-white p-2 sm:static sm:border-0 sm:bg-transparent sm:p-0">
-      <div className="mx-auto flex max-w-lg justify-between gap-1 sm:max-w-none sm:gap-2">
+    <nav aria-label="Navigasi utama" className="z-20 shrink-0 border-t border-slate-100 bg-white px-2 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
+      <div className="grid grid-cols-5 gap-1">
         {links.map(({ href, label, icon: Icon }) => (
           <Link key={href} href={href} aria-current={pathname === href ? "page" : undefined}
-            className={`flex flex-col items-center gap-1 rounded-xl px-3 py-2 text-sm font-medium transition-colors sm:flex-row sm:gap-2 sm:px-4 ${pathname === href ? "bg-indigo-100 text-indigo-700" : "text-slate-500 hover:bg-slate-100 hover:text-slate-900"}`}>
-            <Icon size={18} aria-hidden="true" />{label}
+            className={`flex min-h-12 flex-col items-center justify-center gap-1 rounded-2xl py-2 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-indigo-600 ${pathname === href ? "bg-indigo-50 text-indigo-700" : "text-slate-500 hover:bg-slate-100 hover:text-slate-900"}`}>
+            <Icon size={20} aria-hidden="true" />{label}
           </Link>
         ))}
       </div>
