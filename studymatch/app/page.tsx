@@ -1,5 +1,4 @@
-import { redirect } from "next/navigation";
-
 export default function Home() {
-  redirect("/swipe");
+  // Redirect dari / diatur di next.config.ts sebelum halaman dirender.
+  return null;
 }
