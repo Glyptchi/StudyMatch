@@ -1,6 +1,7 @@
 "use client";
 
 import { type FormEvent } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { PageHeading } from "@/components/page-heading";
 
@@ -53,6 +54,7 @@ export default function LoginPage() {
         >
           Masuk
         </button>
+        <p className="text-center text-sm text-slate-500">Belum punya akun? <Link href="/register" className="font-medium text-indigo-600 underline">Daftar</Link></p>
       </form>
     </div>
   );
