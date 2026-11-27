@@ -8,7 +8,7 @@ export default function LikePage() {
     <>
       <PageHeading title="Saatnya kenalan" description="Sudah saling suka? Mulai obrolan dengan teman belajarmu." />
       <p className="mb-4 text-sm text-slate-500">{students.length} match contoh · Demo</p>
-      <div className="grid grid-cols-1 gap-4">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
         {students.map(student => (
           <article key={student.id} className="rounded-3xl border border-slate-100 bg-white p-5">
             <div className="flex items-center gap-3">

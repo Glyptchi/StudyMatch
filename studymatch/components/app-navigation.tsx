@@ -15,14 +15,19 @@ const links = [
 export function AppNavigation() {
   const pathname = usePathname();
   return (
-    <nav aria-label="Navigasi utama" className="z-20 shrink-0 border-t border-slate-100 bg-white px-2 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))]">
-      <div className="grid grid-cols-5 gap-1">
+    <nav aria-label="Navigasi utama" className="z-20 order-last shrink-0 border-t border-slate-100 bg-white px-2 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:order-first lg:w-56 lg:border-t-0 lg:border-r lg:p-4">
+      <p className="mb-4 hidden px-4 pt-3 text-xs font-semibold tracking-wider text-slate-400 uppercase lg:block">Ruang belajarmu</p>
+      <div className="grid grid-cols-5 gap-1 lg:grid-cols-1 lg:gap-2">
         {links.map(({ href, label, icon: Icon }) => (
           <Link key={href} href={href} aria-current={pathname === href ? "page" : undefined}
-            className={`flex min-h-12 flex-col items-center justify-center gap-1 rounded-2xl py-2 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-indigo-600 ${pathname === href ? "bg-indigo-50 text-indigo-700" : "text-slate-500 hover:bg-slate-100 hover:text-slate-900"}`}>
+            className={`flex min-h-12 flex-col items-center justify-center gap-1 rounded-2xl py-2 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-indigo-600 lg:flex-row lg:justify-start lg:gap-3 lg:px-4 lg:py-3 ${pathname === href ? "bg-indigo-50 text-indigo-700" : "text-slate-500 hover:bg-slate-100 hover:text-slate-900"}`}>
             <Icon size={20} aria-hidden="true" />{label}
           </Link>
         ))}
+      </div>
+      <div className="mt-8 hidden border-t border-slate-100 px-4 pt-5 lg:block">
+        <p className="text-sm font-semibold text-slate-700">Belajar lebih seru, bareng.</p>
+        <p className="mt-2 text-sm leading-relaxed text-slate-500">Temukan minat yang sama, mulai percakapan baru.</p>
       </div>
     </nav>
   );

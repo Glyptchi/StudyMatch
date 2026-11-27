@@ -8,7 +8,7 @@ export default function ExplorePage() {
     <>
       <PageHeading title="Belajar bareng, yuk!" description="Temukan kelompok dan topik yang bikin kamu penasaran." />
       <p className="mb-4 text-sm text-slate-500">Kelompok rekomendasi · Demo</p>
-      <div className="grid grid-cols-1 gap-4">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
         {studyGroups.map(group => (
           <article key={group.title} className="rounded-3xl border border-slate-100 bg-white p-5">
             <div className={`mb-4 flex size-12 items-center justify-center rounded-2xl text-xl font-bold ${group.color}`}>{group.initials}</div>

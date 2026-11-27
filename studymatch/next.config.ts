@@ -2,15 +2,6 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   devIndicators: false,
-  async redirects() {
-    return [
-      {
-        source: "/",
-        destination: "/onboarding",
-        permanent: false,
-      },
-    ];
-  },
   /* config options here */
   experimental: {
     agentFeedback: true,
