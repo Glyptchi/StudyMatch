@@ -7,8 +7,9 @@ import { AppNavigation } from "@/components/app-navigation";
 import { getInitials, useProfileName } from "@/lib/browser-store";
 
 function PageTransition({ children, route }: { children: ReactNode; route: string }) {
+  // Separate route snapshots keep their own size when the mobile header changes.
   return (
-    <ViewTransition key={route} name="page-content" share="page-fade" enter="page-fade" exit="page-fade" default="none">
+    <ViewTransition key={route} enter="page-fade" exit="page-fade" default="none">
       {children}
     </ViewTransition>
   );
