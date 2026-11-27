@@ -66,6 +66,13 @@ export function addLikedStudent(id: string) {
   return write(LIKES_KEY, JSON.stringify([...likes, id]));
 }
 
+export function removeLikedStudent(id: string) {
+  if (!studentIds.has(id)) return false;
+  const likes = parseLikes(read(LIKES_KEY));
+  if (!likes.includes(id)) return true;
+  return write(LIKES_KEY, JSON.stringify(likes.filter(likedId => likedId !== id)));
+}
+
 function text(value: unknown, limit: number) {
   return typeof value === "string" ? value.trim().slice(0, limit) : "";
 }
