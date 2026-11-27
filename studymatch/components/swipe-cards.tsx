@@ -2,7 +2,8 @@
 
 import { useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type Ref } from "react";
 import Link from "next/link";
-import { Heart, X } from "lucide-react";
+import Image from "next/image";
+import { GraduationCap, Heart, X } from "lucide-react";
 import { animate, motion, useMotionValue, useReducedMotion, useTransform, type AnimationPlaybackControls, type PanInfo } from "motion/react";
 import { students } from "@/lib/dummy-data";
 import { addLikedStudent } from "@/lib/browser-store";
@@ -12,15 +13,15 @@ type Student = (typeof students)[number];
 function ProfileContent({ student }: { student: Student }) {
   return (
     <>
-      <div className={`flex min-h-0 flex-1 items-center justify-center overflow-hidden ${student.color}`}>
-        <span className="text-6xl font-bold lg:text-9xl [@media(max-height:700px)]:text-4xl">{student.initials}</span>
-      </div>
-      <div className="shrink-0 p-5 lg:flex lg:w-1/2 lg:shrink lg:flex-col lg:justify-center lg:overflow-y-auto lg:p-8 [@media(max-height:700px)]:p-4">
-        <p className="mb-2 text-xs font-medium text-primary [@media(max-height:650px)]:hidden">Rekomendasi untukmu · Demo</p>
-        <h2 className="text-2xl font-bold lg:text-4xl [@media(max-height:650px)]:text-xl">{student.name}</h2>
-        <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{student.major} · {student.university}</p>
-        <p className="mt-3 line-clamp-3 text-base leading-relaxed text-foreground/80 lg:line-clamp-none [@media(max-height:700px)]:hidden">{student.bio}</p>
-        <div className="mt-4 flex flex-wrap gap-2">{student.subjects.map(subject => <span key={subject} className="rounded-full bg-muted px-3 py-1 text-sm text-foreground/80">{subject}</span>)}</div>
+      <Image src={student.photo} alt={`Foto profil dummy ${student.name}`} fill sizes="(min-width: 480px) 480px, 100vw" loading="eager" draggable={false} className="pointer-events-none object-cover object-[50%_20%]" />
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 bg-linear-to-t from-[#12312d] via-[#12312d]/80 via-35% to-transparent to-75%" />
+      <div className="absolute inset-x-0 bottom-32 px-6 text-white [@media(max-height:650px)]:bottom-28 [@media(max-height:650px)]:px-5">
+        <h2 className="text-[2rem] leading-tight font-bold tracking-tight [@media(max-height:650px)]:text-3xl">{student.name}</h2>
+        <p className="mt-3 flex items-start gap-2 text-lg leading-snug font-semibold [@media(max-height:650px)]:mt-2"><GraduationCap size={21} aria-hidden="true" className="mt-0.5 shrink-0" />{student.major}</p>
+        <p className="mt-1 text-base leading-relaxed font-medium text-white/95">{student.university}</p>
+        <div className="mt-4 flex flex-wrap gap-2 [@media(max-height:650px)]:mt-3">
+          {student.subjects.map(subject => <span key={subject} className="rounded-full border border-white/25 bg-white/15 px-3 py-1 text-xs font-medium text-white backdrop-blur-sm">{subject}</span>)}
+        </div>
       </div>
     </>
   );
@@ -107,8 +108,8 @@ function SwipeDeck({ student, nextStudent, onDecision, onBusyChange, ref }: {
   }
 
   return (
-    <div className="relative isolate mb-2 min-h-0 flex-1">
-      <motion.div aria-hidden="true" className="pointer-events-none absolute inset-0 flex flex-col overflow-hidden rounded-3xl border border-border bg-card lg:flex-row"
+    <div className="relative isolate min-h-0 flex-1">
+      <motion.div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden bg-[#12312d] lg:rounded-3xl"
         style={{ scale: reduceMotion ? 1 : previewScale, y: reduceMotion ? 0 : previewY }}>
         <ProfileContent student={nextStudent} />
       </motion.div>
@@ -124,10 +125,10 @@ function SwipeDeck({ student, nextStudent, onDecision, onBusyChange, ref }: {
           }
         }}
         style={{ x, rotate, touchAction: "pan-y pinch-zoom", transformOrigin: "50% 80%" }}
-        className={`absolute inset-0 z-10 flex flex-col overflow-hidden rounded-3xl border border-border bg-card select-none focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary lg:flex-row ${isLeaving ? "cursor-default" : "cursor-grab active:cursor-grabbing"}`}>
+        className={`absolute inset-0 z-10 overflow-hidden bg-[#12312d] select-none focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-accent lg:rounded-3xl ${isLeaving ? "cursor-default" : "cursor-grab active:cursor-grabbing"}`}>
         <ProfileContent student={student} />
-        <motion.div aria-hidden="true" style={{ opacity: likeOpacity }} className="pointer-events-none absolute top-6 left-5 -rotate-12 rounded-xl border-4 border-accent bg-accent/95 px-4 py-2 text-3xl font-extrabold tracking-wider text-accent-foreground">LIKE</motion.div>
-        <motion.div aria-hidden="true" style={{ opacity: passOpacity }} className="pointer-events-none absolute top-6 right-5 rotate-12 rounded-xl border-4 border-primary bg-secondary/95 px-4 py-2 text-3xl font-extrabold tracking-wider text-secondary-foreground">NOPE</motion.div>
+        <motion.div aria-hidden="true" style={{ opacity: likeOpacity }} className="pointer-events-none absolute top-24 left-5 -rotate-12 rounded-xl border-4 border-accent bg-accent/95 px-4 py-2 text-3xl font-extrabold tracking-wider text-accent-foreground">LIKE</motion.div>
+        <motion.div aria-hidden="true" style={{ opacity: passOpacity }} className="pointer-events-none absolute top-24 right-5 rotate-12 rounded-xl border-4 border-primary bg-secondary/95 px-4 py-2 text-3xl font-extrabold tracking-wider text-secondary-foreground">NOPE</motion.div>
       </motion.article>
     </div>
   );
@@ -157,17 +158,21 @@ export function SwipeCards() {
   }
 
   return (
-    <div className="mx-auto flex min-h-0 w-full max-w-[430px] flex-1 flex-col gap-3 overflow-hidden lg:max-w-5xl">
+    <div className="relative isolate mx-auto flex min-h-0 w-full max-w-[480px] flex-1 flex-col overflow-hidden bg-[#12312d] lg:rounded-3xl">
       <SwipeDeck key={student.id} ref={deckRef} student={student} nextStudent={students[(index + 1) % students.length]} onDecision={handleDecision} onBusyChange={setIsLeaving} />
-      <div className="relative z-20 mx-auto flex w-full shrink-0 gap-3 lg:max-w-sm">
-        <button onClick={() => deckRef.current?.choose(false)} disabled={isLeaving} aria-label={`Lewati ${student.name}`} className="flex min-h-12 flex-1 items-center justify-center gap-2 rounded-2xl bg-secondary px-4 py-3 font-medium text-secondary-foreground hover:bg-secondary/75 disabled:cursor-wait disabled:opacity-60"><X size={20} aria-hidden="true" />Lewati</button>
-        <button onClick={() => deckRef.current?.choose(true)} disabled={isLeaving} aria-label={`Suka ${student.name}`} className="flex min-h-12 flex-1 items-center justify-center gap-2 rounded-2xl bg-accent px-4 py-3 font-semibold text-accent-foreground hover:bg-accent/85 disabled:cursor-wait disabled:opacity-60"><Heart size={20} aria-hidden="true" />Suka</button>
+      <div className="pointer-events-none absolute inset-x-0 top-0 z-20 h-28 bg-linear-to-b from-[#12312d]/60 to-transparent" aria-hidden="true" />
+      <div className="absolute inset-x-0 top-0 z-20 flex items-center justify-between px-6 py-5 text-white">
+        <Link href="/" className="text-xl font-bold tracking-tight lg:hidden">StudyMatch<span className="text-accent">.</span></Link>
+        <span className="ml-auto rounded-full border border-white/20 bg-[#12312d]/30 px-3 py-1 text-xs font-medium backdrop-blur-sm">Profil demo</span>
       </div>
-      <div className="shrink-0 text-center text-xs leading-4 text-muted-foreground">
-        <p id="swipe-instructions">Geser kanan untuk Suka, kiri untuk Lewati.</p>
-        <p role="status" className="min-h-4">{feedback || "Bisa pakai jari, mouse, atau tombol di bawah kartu."}</p>
+      <div className="absolute inset-x-0 bottom-0 z-20 flex flex-col items-center gap-3 px-5 pb-5 [@media(max-height:650px)]:gap-2 [@media(max-height:650px)]:pb-4">
+        <div className="flex items-center justify-center gap-6">
+          <button onClick={() => deckRef.current?.choose(false)} disabled={isLeaving} aria-label={`Lewati ${student.name}`} className="flex size-14 items-center justify-center rounded-full bg-secondary text-secondary-foreground shadow-lg transition-colors hover:bg-secondary/85 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white disabled:cursor-wait disabled:opacity-60"><X size={27} aria-hidden="true" /><span className="sr-only">Lewati</span></button>
+          <button onClick={() => deckRef.current?.choose(true)} disabled={isLeaving} aria-label={`Suka ${student.name}`} className="flex size-16 items-center justify-center rounded-full bg-accent text-accent-foreground shadow-lg transition-colors hover:bg-accent/85 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white disabled:cursor-wait disabled:opacity-60"><Heart size={29} aria-hidden="true" /><span className="sr-only">Suka</span></button>
+        </div>
+        <p id="swipe-instructions" className="sr-only">Geser kanan untuk Suka, kiri untuk Lewati. Kamu juga bisa memakai tombol atau tombol panah keyboard.</p>
+        <p role="status" className="min-h-4 text-center text-xs leading-4 text-white/90">{feedback || "Geser kanan untuk Suka, kiri untuk Lewati."}</p>
       </div>
-      <p className="shrink-0 text-center text-xs text-muted-foreground [@media(max-height:700px)]:hidden">Cari kelompok belajar? <Link href="/explore" className="font-medium text-primary underline">Buka Explore</Link></p>
     </div>
   );
 }

@@ -1,0 +1,19 @@
+{
+  "source": "Built-in image_gen tool",
+  "subjects": "Fictional adult profiles for demo use",
+  "export": "Generated PNGs encoded as WebP without cropping or retouching",
+  "assets": [
+    {
+      "path": "/profiles/nadia.webp",
+      "prompt": "Create a single photorealistic vertical 2:3 lifestyle portrait photograph for a fictional university-student profile in an Indonesian study-partner mockup. Subject: one fictional Indonesian woman, clearly adult age 23, natural friendly smile, dark shoulder-length hair, casual plain ivory tee with a light sage overshirt, holding a notebook loosely at waist height. Setting: contemporary campus courtyard, trees and warm concrete softly blurred in background. Composition: medium portrait from mid-thigh up, person centered, face in the upper third, generous clear lower quarter that can take UI text overlay later, visible natural hands, relaxed confident pose looking toward camera. Photography: natural late afternoon light, realistic skin texture, authentic everyday candid portrait, 50mm lens shallow depth of field, high quality professional photo with natural colors. Output ONLY the photo, no text, no letters, no watermark, no logos, no collage, no frames, no interface, no other people. Fictional adult subject."
+    },
+    {
+      "path": "/profiles/raka.webp",
+      "prompt": "Create a single photorealistic vertical 2:3 lifestyle portrait photograph for a fictional university-student profile in an Indonesian study-partner mockup. Subject: one fictional Indonesian man, clearly adult age 24, short neat dark hair, natural warm smile, casual plain dark teal polo shirt, relaxed seated or standing pose with a closed laptop or notebook held at waist. Setting: shaded modern university garden walkway with trees softly blurred, background different from a generic studio. Composition: medium portrait from mid-thigh up, person centered, face in the upper third, generous uncluttered lower quarter for a future interface text overlay, realistic natural proportions and hands, looking toward camera. Photography: soft natural daylight, authentic everyday portrait, realistic skin texture, 50mm lens shallow depth of field, crisp but natural warm colors. Output ONLY the photo, no text, no letters, no watermark, no logos, no collage, no frames, no interface, no other people. Fictional adult subject."
+    },
+    {
+      "path": "/profiles/dinda.webp",
+      "prompt": "Create a single photorealistic vertical 2:3 lifestyle portrait photograph for a fictional university-student profile in an Indonesian study-partner mockup. Subject: one fictional Indonesian woman, clearly adult age 22, wearing a simple sand-colored hijab and casual muted terracotta long-sleeve top, natural welcoming smile, a sketchbook held at waist. Setting: creative-campus outdoor cafe wall and leafy courtyard softly blurred, warm neutral and green background. Composition: medium portrait from mid-thigh up, subject centered, face in the upper third, generous clear lower quarter for later UI text overlay, realistic natural hands and proportions, relaxed pose looking toward camera. Photography: soft natural morning light, realistic skin texture, authentic everyday lifestyle photo, shallow depth of field, 50mm lens, natural believable colors. Output ONLY the photo, no text, no letters, no watermark, no logos, no collage, no frames, no interface, no other people. Fictional adult subject."
+    }
+  ]
+}
