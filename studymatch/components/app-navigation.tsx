@@ -15,7 +15,7 @@ const links = [
 export function AppNavigation() {
   const pathname = usePathname();
   return (
-    <nav aria-label="Navigasi utama" className="z-20 order-last shrink-0 border-t border-border bg-card px-2 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:order-first lg:w-56 lg:border-t-0 lg:border-r lg:p-4">
+    <nav aria-label="Navigasi utama" className="relative z-50 order-last shrink-0 border-t border-border bg-card px-2 pt-2 pb-[max(0.75rem,env(safe-area-inset-bottom))] lg:order-first lg:w-56 lg:border-t-0 lg:border-r lg:p-4">
       <p className="mb-4 hidden px-4 pt-3 text-xs font-semibold tracking-wider text-muted-foreground uppercase lg:block">Ruang belajarmu</p>
       <div className="grid grid-cols-5 gap-1 lg:grid-cols-1 lg:gap-2">
         {links.map(({ href, label, icon: Icon }) => (
