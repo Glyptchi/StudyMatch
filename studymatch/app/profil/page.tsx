@@ -1,38 +1,74 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
-import { PageHeading } from "@/components/page-heading";
-import { getInitials, useProfileName } from "@/lib/browser-store";
+import { GraduationCap, Pencil, UserRound } from "lucide-react";
+import { getInitials, useProfile } from "@/lib/browser-store";
+import { getAge } from "@/lib/profile-data";
+
+function ProfileInterests({ title, items, emptyText, section }: { title: string; items: string[]; emptyText: string; section: string }) {
+  return (
+    <section className="py-6">
+      <h3 className="mb-4 text-lg font-semibold">{title}</h3>
+      {items.length ? (
+        <div className="flex flex-wrap gap-2">
+          {items.map(item => <span key={item} className="rounded-full border border-primary/20 bg-secondary/30 px-4 py-2 text-sm font-medium text-foreground">{item}</span>)}
+        </div>
+      ) : <Link href={`/profil/edit#${section}`} className="inline-flex min-h-11 items-center text-sm text-primary underline underline-offset-4">{emptyText}</Link>}
+    </section>
+  );
+}
 
 export default function ProfilPage() {
-  const { name, isReady } = useProfileName();
+  const { profile, isReady } = useProfile();
+  const [today, setToday] = useState("");
+  useEffect(() => {
+    const date = new Date();
+    setToday(`${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`);
+  }, []);
+  const age = getAge(profile.birthDate, today);
+  const education = [profile.major, profile.school].filter(Boolean).join(" · ");
 
   return (
-    <>
-      <PageHeading title="Profil kamu" description="Kenalkan dirimu dan ceritakan apa yang ingin kamu pelajari." />
-      {!isReady ? (
-        <p role="status" className="py-12 text-center text-sm text-muted-foreground">Memuat profil…</p>
-      ) : (
-        <article className="max-w-3xl overflow-hidden rounded-3xl border border-border bg-card">
-          <div className="h-20 bg-primary md:h-32" />
-          <div className="px-5 pb-6 md:px-8 md:pb-8">
-            <div className="-mt-10 mb-5 flex size-20 items-center justify-center rounded-2xl border-4 border-card bg-secondary text-2xl font-bold text-secondary-foreground">{getInitials(name)}</div>
-            <h2 className="text-xl font-bold wrap-anywhere">{name ?? "Namamu belum diisi"}</h2>
-            {!name && <Link href="/onboarding" className="mt-3 inline-flex min-h-11 items-center font-medium text-primary underline">Isi nama lewat onboarding</Link>}
-            <p className="mt-1 text-sm text-muted-foreground">Mahasiswa Informatika · Semester 4</p>
-            <p className="mt-5 text-base leading-relaxed text-foreground/80">Suka belajar hal baru, terutama web development. Lagi cari teman buat diskusi, ngerjain project, dan saling bantu memahami materi kuliah.</p>
-            <dl className="mt-6 grid grid-cols-1 gap-5 md:grid-cols-2">
-              <div><dt className="text-sm text-muted-foreground">Universitas</dt><dd className="mt-1 font-medium">Universitas Indonesia</dd></div>
-              <div><dt className="text-sm text-muted-foreground">Lokasi</dt><dd className="mt-1 font-medium">Depok, Indonesia</dd></div>
-              <div><dt className="text-sm text-muted-foreground">Waktu belajar</dt><dd className="mt-1 font-medium">Sore & akhir pekan</dd></div>
-              <div><dt className="text-sm text-muted-foreground">Preferensi</dt><dd className="mt-1 font-medium">Online & offline</dd></div>
-            </dl>
-            <h3 className="mb-3 mt-6 font-semibold">Minat belajar</h3>
-            <div className="flex flex-wrap gap-2">{["React", "TypeScript", "UI/UX", "Bahasa Inggris"].map(subject => <span key={subject} className="rounded-full bg-secondary/40 px-3 py-1 text-sm text-primary">{subject}</span>)}</div>
-            <p className="mt-6 text-xs text-muted-foreground">{name ? "Nama diambil dari onboarding. Informasi lainnya masih contoh." : "Informasi profil ini masih contoh."}</p>
+    <div className="mx-auto max-w-5xl">
+      <div className="mb-9 flex items-center justify-between">
+        <h1 className="text-lg font-semibold">Profil saya</h1>
+        <span className="text-sm text-muted-foreground">Ini kamu di StudyMatch.</span>
+      </div>
+      {!isReady ? <p role="status" className="py-16 text-center text-muted-foreground">Memuat profil…</p> : (
+        <div className="lg:grid lg:grid-cols-[280px_minmax(0,1fr)] lg:items-start lg:gap-16">
+          <div className="flex flex-col items-center pb-8 text-center lg:sticky lg:top-2 lg:pb-0">
+            <div className="relative">
+              <div className="flex size-40 items-center justify-center rounded-full border-4 border-card bg-secondary text-5xl font-bold text-secondary-foreground ring-4 ring-primary ring-offset-4 ring-offset-card lg:size-48 lg:text-6xl">
+                {profile.name ? getInitials(profile.name) : <UserRound size={64} strokeWidth={1.5} aria-hidden="true" />}
+              </div>
+              <Link href="/profil/edit" aria-label="Ubah profil" className="absolute right-0 bottom-0 flex size-12 items-center justify-center rounded-full border-4 border-card bg-accent text-accent-foreground shadow-sm hover:bg-accent/85"><Pencil size={18} aria-hidden="true" /></Link>
+            </div>
+            <h2 className="mt-7 max-w-full text-3xl font-bold tracking-tight wrap-anywhere">{profile.name || "Lengkapi profilmu"}{age !== null && <span className="font-normal text-muted-foreground">, {age}</span>}</h2>
+            {education && <p className="mt-3 max-w-full text-sm leading-relaxed text-muted-foreground wrap-anywhere">{education}</p>}
+            <Link href="/profil/edit" className="mt-6 inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-accent px-7 py-3 font-semibold text-accent-foreground hover:bg-accent/85"><Pencil size={17} aria-hidden="true" />Edit profil</Link>
+            <p className="mt-4 max-w-64 text-sm leading-relaxed text-muted-foreground">Ceritakan dirimu. Teman belajar yang cocok berawal dari kenalan.</p>
           </div>
-        </article>
+
+          <div className="min-w-0 divide-y divide-border border-t border-border lg:border-t-0">
+            <section className="py-6 lg:pt-0">
+              <h3 className="mb-3 text-lg font-semibold">Tentang aku</h3>
+              {profile.bio ? <p className="text-base leading-relaxed whitespace-pre-wrap text-foreground/80 wrap-anywhere">{profile.bio}</p> : <Link href="/profil/edit#bio" className="inline-flex min-h-11 items-center text-sm text-primary underline underline-offset-4">Tambahkan cerita singkat tentang dirimu</Link>}
+            </section>
+            <section className="py-6">
+              <h3 className="mb-4 flex items-center gap-2 text-lg font-semibold"><GraduationCap size={21} className="text-primary" aria-hidden="true" />Pendidikan</h3>
+              {profile.education || profile.school || profile.major ? (
+                <dl className="space-y-4">
+                  {[["Jenjang", profile.education], ["Sekolah / kampus", profile.school], ["Jurusan", profile.major]].filter(([, value]) => value).map(([label, value]) => <div key={label}><dt className="text-sm text-muted-foreground">{label}</dt><dd className="mt-1 font-medium wrap-anywhere">{value}</dd></div>)}
+                </dl>
+              ) : <Link href="/profil/edit#education" className="inline-flex min-h-11 items-center text-sm text-primary underline underline-offset-4">Tambahkan pendidikanmu</Link>}
+            </section>
+            <ProfileInterests title="Hobi & minat" items={profile.hobbies} emptyText="Tambahkan hal yang kamu suka" section="hobbies" />
+            <ProfileInterests title="Yang bisa aku bantu" items={profile.skills} emptyText="Tambahkan kemampuanmu" section="skills" />
+            <ProfileInterests title="Ingin belajar" items={profile.goals} emptyText="Tambahkan minat belajarmu" section="goals" />
+          </div>
+        </div>
       )}
-    </>
+    </div>
   );
 }

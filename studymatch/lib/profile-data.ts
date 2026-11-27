@@ -1,0 +1,29 @@
+export const hobbyOptions = ["Teknologi", "Desain", "Musik", "Film", "Membaca", "Gaming", "Olahraga", "Fotografi", "Menulis", "Bisnis", "Bahasa", "Traveling"];
+export const subjectOptions = ["React", "Python", "UI/UX", "Matematika", "Bahasa Inggris", "Public Speaking", "Menulis", "Data Science", "Bisnis", "Desain Grafis"];
+export const educationLevels = ["SMP / sederajat", "SMA / SMK / sederajat", "Diploma", "S1", "S2", "S3", "Belajar mandiri"];
+
+export type Profile = {
+  name: string;
+  birthDate: string;
+  bio: string;
+  education: string;
+  school: string;
+  major: string;
+  hobbies: string[];
+  skills: string[];
+  goals: string[];
+};
+
+export const emptyProfile: Profile = {
+  name: "", birthDate: "", bio: "", education: "", school: "", major: "", hobbies: [], skills: [], goals: [],
+};
+
+export function getAge(birthDate: string, today: string) {
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(birthDate) || !today || birthDate > today) return null;
+  const [year, month, day] = birthDate.split("-").map(Number);
+  const days = [31, year % 4 === 0 && (year % 100 !== 0 || year % 400 === 0) ? 29 : 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
+  if (year < 1900 || month < 1 || month > 12 || day < 1 || day > days[month - 1]) return null;
+  const [currentYear, currentMonth, currentDay] = today.split("-").map(Number);
+  const beforeBirthday = currentMonth < month || (currentMonth === month && currentDay < day);
+  return currentYear - year - (beforeBirthday ? 1 : 0);
+}

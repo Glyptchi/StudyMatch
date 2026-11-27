@@ -2,7 +2,9 @@
 
 import { useSyncExternalStore } from "react";
 import { students } from "@/lib/dummy-data";
+import { educationLevels, emptyProfile, hobbyOptions, subjectOptions, type Profile } from "@/lib/profile-data";
 
+const PROFILE_KEY = "studymatch.profile.v1";
 const PROFILE_NAME_KEY = "studymatch.profile-name.v1";
 const LIKES_KEY = "studymatch.likes.v1";
 const CHANGE_EVENT = "studymatch:storage-change";
@@ -64,14 +66,54 @@ export function addLikedStudent(id: string) {
   return write(LIKES_KEY, JSON.stringify([...likes, id]));
 }
 
+function text(value: unknown, limit: number) {
+  return typeof value === "string" ? value.trim().slice(0, limit) : "";
+}
+
+function choices(value: unknown, options: string[]) {
+  return Array.isArray(value) ? [...new Set(value.filter((item): item is string => typeof item === "string" && options.includes(item)))] : [];
+}
+
+function parseProfile(value: string | null, legacyName: string | null): Profile {
+  let data: Record<string, unknown> = {};
+  try {
+    const parsed: unknown = JSON.parse(value ?? "{}");
+    if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) data = parsed as Record<string, unknown>;
+  } catch { /* Keep the existing name if an older or malformed record is found. */ }
+  return {
+    ...emptyProfile,
+    name: text(data.name, 60) || text(legacyName, 60),
+    birthDate: typeof data.birthDate === "string" && /^\d{4}-\d{2}-\d{2}$/.test(data.birthDate) ? data.birthDate : "",
+    bio: text(data.bio, 300),
+    education: typeof data.education === "string" && educationLevels.includes(data.education) ? data.education : "",
+    school: text(data.school, 120),
+    major: text(data.major, 100),
+    hobbies: choices(data.hobbies, hobbyOptions),
+    skills: choices(data.skills, subjectOptions),
+    goals: choices(data.goals, subjectOptions),
+  };
+}
+
+export function useProfile() {
+  const record = useBrowserValue(PROFILE_KEY);
+  const legacy = useBrowserValue(PROFILE_NAME_KEY);
+  return { profile: parseProfile(record.value, legacy.value), isReady: record.isReady && legacy.isReady };
+}
+
 export function useProfileName() {
-  const { value, isReady } = useBrowserValue(PROFILE_NAME_KEY);
-  return { name: value?.trim().slice(0, 60) || null, isReady };
+  const { profile, isReady } = useProfile();
+  return { name: profile.name || null, isReady };
+}
+
+export function saveProfile(profile: Profile) {
+  if (!profile.name.trim() || profile.name.trim().length > 60) return false;
+  const normalized = parseProfile(JSON.stringify(profile), null);
+  return write(PROFILE_KEY, JSON.stringify(normalized));
 }
 
 export function saveProfileName(name: string) {
   const trimmed = name.trim();
-  return trimmed.length > 0 && trimmed.length <= 60 && write(PROFILE_NAME_KEY, trimmed);
+  return trimmed.length > 0 && trimmed.length <= 60 && saveProfile({ ...parseProfile(read(PROFILE_KEY), read(PROFILE_NAME_KEY)), name: trimmed });
 }
 
 export function getInitials(name: string | null) {

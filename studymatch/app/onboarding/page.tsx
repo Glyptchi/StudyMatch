@@ -2,12 +2,11 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { BookOpen, Check, ChevronDown, GraduationCap, Heart, Sparkles, UserRound } from "lucide-react";
-import { saveProfileName } from "@/lib/browser-store";
+import { BookOpen, ChevronDown, GraduationCap, Heart, Sparkles, UserRound } from "lucide-react";
+import { saveProfile, useProfile } from "@/lib/browser-store";
+import { ProfileChoices as Choices } from "@/components/profile-choices";
+import { educationLevels, getAge, hobbyOptions as interests, subjectOptions as subjects } from "@/lib/profile-data";
 
-const interests = ["Teknologi", "Desain", "Musik", "Film", "Membaca", "Gaming", "Olahraga", "Fotografi", "Menulis", "Bisnis", "Bahasa", "Traveling"];
-const subjects = ["React", "Python", "UI/UX", "Matematika", "Bahasa Inggris", "Public Speaking", "Menulis", "Data Science", "Bisnis", "Desain Grafis"];
-const educationLevels = ["SMP / sederajat", "SMA / SMK / sederajat", "Diploma", "S1", "S2", "S3", "Belajar mandiri"];
 const steps = [
   { label: "Data diri", title: "Kenalan dulu, yuk!", description: "Mulai dari hal sederhana. Kamu ingin dipanggil siapa?", icon: UserRound },
   { label: "Pendidikan", title: "Lagi belajar di mana?", description: "Ceritakan sedikit tentang perjalanan pendidikanmu.", icon: GraduationCap },
@@ -17,47 +16,9 @@ const steps = [
 ];
 const inputClass = "min-h-12 w-full min-w-0 rounded-2xl border border-input bg-card px-4 py-3 text-base text-foreground outline-none transition-colors placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/15";
 
-function Choices({ label, name, options, selected, onChange }: {
-  label: string;
-  name: string;
-  options: string[];
-  selected: string[];
-  onChange: (values: string[]) => void;
-}) {
-  return (
-    <fieldset>
-      <legend className="sr-only">{label}</legend>
-      <p className="mb-5 text-sm text-muted-foreground">Pilih beberapa yang cocok denganmu. Boleh dilewati.</p>
-      <div className="flex flex-wrap gap-2.5">
-        {options.map(option => {
-          const checked = selected.includes(option);
-          return (
-            <label key={option} className="cursor-pointer">
-              <input type="checkbox" name={name} value={option} checked={checked}
-                onChange={() => onChange(checked ? selected.filter(value => value !== option) : [...selected, option])}
-                className="peer sr-only" />
-              <span className="inline-flex min-h-12 items-center gap-2 rounded-2xl border border-input px-4 py-3 text-sm font-medium text-foreground/80 transition-colors peer-checked:border-primary peer-checked:bg-secondary peer-checked:text-secondary-foreground peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary hover:border-primary/50">
-                {checked && <Check size={15} aria-hidden="true" />}{option}
-              </span>
-            </label>
-          );
-        })}
-      </div>
-      <p aria-live="polite" className="mt-6 text-sm font-medium text-primary">{selected.length} dipilih</p>
-    </fieldset>
-  );
-}
-
-function getAge(birthDate: string, today: string) {
-  if (!birthDate || !today || birthDate > today) return null;
-  const [year, month, day] = birthDate.split("-").map(Number);
-  const [currentYear, currentMonth, currentDay] = today.split("-").map(Number);
-  const beforeBirthday = currentMonth < month || (currentMonth === month && currentDay < day);
-  return currentYear - year - (beforeBirthday ? 1 : 0);
-}
-
 export default function OnboardingPage() {
   const router = useRouter();
+  const { profile } = useProfile();
   const headingRef = useRef<HTMLHeadingElement>(null);
   const [step, setStep] = useState(0);
   const [today, setToday] = useState("");
@@ -96,8 +57,8 @@ export default function OnboardingPage() {
     }
     setError("");
     if (step === steps.length - 1) {
-      if (!saveProfileName(name)) {
-        setError("Nama belum bisa disimpan di browser. Coba lagi, ya.");
+      if (!saveProfile({ ...profile, name, birthDate, education, school, major, hobbies, skills, goals })) {
+        setError("Profil belum bisa disimpan di browser. Coba lagi, ya.");
         return;
       }
       router.push("/swipe");
@@ -166,9 +127,9 @@ export default function OnboardingPage() {
             </div>
           )}
 
-          {step === 2 && <Choices label="Hobi dan minat" name="hobbies" options={interests} selected={hobbies} onChange={setHobbies} />}
-          {step === 3 && <Choices label="Ilmu yang dikuasai" name="skills" options={subjects} selected={skills} onChange={setSkills} />}
-          {step === 4 && <Choices label="Ilmu yang ingin dipelajari" name="goals" options={subjects} selected={goals} onChange={setGoals} />}
+          {step === 2 && <Choices hideLabel label="Hobi dan minat" name="hobbies" options={interests} selected={hobbies} onChange={setHobbies} />}
+          {step === 3 && <Choices hideLabel label="Ilmu yang dikuasai" name="skills" options={subjects} selected={skills} onChange={setSkills} />}
+          {step === 4 && <Choices hideLabel label="Ilmu yang ingin dipelajari" name="goals" options={subjects} selected={goals} onChange={setGoals} />}
           {error && <p role="alert" className="mt-4 text-sm text-red-600">{error}</p>}
         </div>
 
@@ -177,7 +138,7 @@ export default function OnboardingPage() {
             {step > 0 && <button type="button" onClick={() => { setError(""); setStep(step - 1); }} className="min-h-12 rounded-2xl border border-input px-5 text-sm font-semibold text-foreground/80 hover:bg-background focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">Kembali</button>}
             <button type="submit" className={`min-h-12 flex-1 rounded-2xl px-5 py-3 font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${step === steps.length - 1 ? "bg-accent text-accent-foreground hover:bg-accent/85" : "bg-primary text-primary-foreground hover:bg-primary/90"}`}>{step === steps.length - 1 ? "Mulai cari teman" : "Lanjut"}</button>
           </div>
-          <p className="mt-3 text-center text-xs leading-relaxed text-muted-foreground">{step === steps.length - 1 ? "Namamu akan disimpan di browser ini." : "Sedikit lagi menuju teman belajar barumu."}</p>
+          <p className="mt-3 text-center text-xs leading-relaxed text-muted-foreground">{step === steps.length - 1 ? "Profilmu akan disimpan di browser ini." : "Sedikit lagi menuju teman belajar barumu."}</p>
         </footer>
       </form>
     </div>

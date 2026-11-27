@@ -19,8 +19,8 @@ export function AppNavigation() {
       <p className="mb-4 hidden px-4 pt-3 text-xs font-semibold tracking-wider text-muted-foreground uppercase lg:block">Ruang belajarmu</p>
       <div className="grid grid-cols-5 gap-1 lg:grid-cols-1 lg:gap-2">
         {links.map(({ href, label, icon: Icon }) => (
-          <Link key={href} href={href} aria-current={pathname === href ? "page" : undefined}
-            className={`flex min-h-12 flex-col items-center justify-center gap-1 rounded-2xl py-2 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-primary lg:flex-row lg:justify-start lg:gap-3 lg:px-4 lg:py-3 ${pathname === href ? "bg-secondary text-secondary-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}>
+          <Link key={href} href={href} aria-current={pathname === href || pathname.startsWith(`${href}/`) ? "page" : undefined}
+            className={`flex min-h-12 flex-col items-center justify-center gap-1 rounded-2xl py-2 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-primary lg:flex-row lg:justify-start lg:gap-3 lg:px-4 lg:py-3 ${pathname === href || pathname.startsWith(`${href}/`) ? "bg-secondary text-secondary-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}>
             <Icon size={20} aria-hidden="true" />{label}
           </Link>
         ))}

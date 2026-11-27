@@ -52,7 +52,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
         <AppNavigation />
         <PageTransition route={pathname}>
-          <main className={`relative z-0 min-h-0 min-w-0 flex-1 overscroll-contain px-5 py-5 lg:bg-background lg:px-8 lg:py-7 ${isFixedPage ? "flex flex-col overflow-hidden" : "overflow-x-hidden overflow-y-auto"}`}>
+          <main className={`relative z-0 min-h-0 min-w-0 flex-1 overscroll-contain px-5 py-5 lg:px-8 lg:py-7 ${pathname.startsWith("/profil") ? "lg:bg-card" : "lg:bg-background"} ${isFixedPage ? "flex flex-col overflow-hidden" : "overflow-x-hidden overflow-y-auto"}`}>
             <div className={`mx-auto w-full max-w-6xl ${isFixedPage ? "flex min-h-0 flex-1 flex-col" : ""}`}>{children}</div>
           </main>
         </PageTransition>
