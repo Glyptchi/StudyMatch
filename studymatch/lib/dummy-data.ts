@@ -4,6 +4,9 @@ export const students = [
   { id: "dinda", name: "Dinda Ayu", initials: "DA", photo: "/profiles/dinda.webp", major: "Desain Komunikasi Visual", university: "Institut Teknologi Bandung", bio: "Cari teman brainstorming dan eksplorasi desain produk digital.", subjects: ["Figma", "UI/UX", "Desain"], color: "bg-accent/15 text-foreground" },
 ];
 
+// Incoming interests are separate from the profiles the user swipes right on.
+export const incomingInterests = students.filter(student => ["nadia", "dinda"].includes(student.id));
+
 export const studyGroups = [
   { title: "Ngoding bareng", subject: "React & Web Development", members: 12, schedule: "Sabtu · 10.00 WIB", initials: "</>", color: "bg-secondary text-secondary-foreground" },
   { title: "Data Study Club", subject: "Python & Data Science", members: 8, schedule: "Minggu · 13.00 WIB", initials: "Py", color: "bg-primary/10 text-primary" },
