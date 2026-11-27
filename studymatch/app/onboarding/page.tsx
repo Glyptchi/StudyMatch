@@ -14,7 +14,7 @@ const steps = [
   { label: "Kemampuan", title: "Kamu jago apa?", description: "Nggak harus ahli. Pilih hal yang sudah cukup kamu pahami.", icon: Sparkles },
   { label: "Tujuan belajar", title: "Mau belajar apa?", description: "Pilih hal yang ingin kamu pelajari bareng teman barumu.", icon: BookOpen },
 ];
-const inputClass = "min-h-12 w-full min-w-0 rounded-2xl border border-slate-200 bg-white px-4 py-3 text-base text-slate-900 outline-none transition-colors placeholder:text-slate-400 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100";
+const inputClass = "min-h-12 w-full min-w-0 rounded-2xl border border-input bg-card px-4 py-3 text-base text-foreground outline-none transition-colors placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/15";
 
 function Choices({ label, name, options, selected, onChange }: {
   label: string;
@@ -26,7 +26,7 @@ function Choices({ label, name, options, selected, onChange }: {
   return (
     <fieldset>
       <legend className="sr-only">{label}</legend>
-      <p className="mb-5 text-sm text-slate-500">Pilih beberapa yang cocok denganmu. Boleh dilewati.</p>
+      <p className="mb-5 text-sm text-muted-foreground">Pilih beberapa yang cocok denganmu. Boleh dilewati.</p>
       <div className="flex flex-wrap gap-2.5">
         {options.map(option => {
           const checked = selected.includes(option);
@@ -35,14 +35,14 @@ function Choices({ label, name, options, selected, onChange }: {
               <input type="checkbox" name={name} value={option} checked={checked}
                 onChange={() => onChange(checked ? selected.filter(value => value !== option) : [...selected, option])}
                 className="peer sr-only" />
-              <span className="inline-flex min-h-12 items-center gap-2 rounded-2xl border border-slate-200 px-4 py-3 text-sm font-medium text-slate-600 transition-colors peer-checked:border-indigo-600 peer-checked:bg-indigo-50 peer-checked:text-indigo-700 peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-indigo-600 hover:border-indigo-400">
+              <span className="inline-flex min-h-12 items-center gap-2 rounded-2xl border border-input px-4 py-3 text-sm font-medium text-foreground/80 transition-colors peer-checked:border-primary peer-checked:bg-secondary peer-checked:text-secondary-foreground peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary hover:border-primary/50">
                 {checked && <Check size={15} aria-hidden="true" />}{option}
               </span>
             </label>
           );
         })}
       </div>
-      <p aria-live="polite" className="mt-6 text-sm font-medium text-indigo-600">{selected.length} dipilih</p>
+      <p aria-live="polite" className="mt-6 text-sm font-medium text-primary">{selected.length} dipilih</p>
     </fieldset>
   );
 }
@@ -102,23 +102,23 @@ export default function OnboardingPage() {
   }
 
   return (
-    <div className="flex min-h-svh w-full max-w-[390px] flex-col bg-white sm:my-6 sm:min-h-[844px] sm:rounded-3xl sm:shadow-sm">
+    <div className="flex min-h-svh w-full max-w-[390px] flex-col bg-card sm:my-6 sm:min-h-[844px] sm:rounded-3xl sm:shadow-sm">
       <header className="px-6 pb-6 pt-7">
-        <p className="text-xl font-bold tracking-tight text-indigo-600">StudyMatch<span className="text-rose-400">.</span></p>
+        <p className="text-xl font-bold tracking-tight text-primary">StudyMatch<span className="text-accent">.</span></p>
         <div className="mb-3 mt-7 flex items-center justify-between text-sm">
-          <p className="font-medium text-slate-600">{current.label}</p>
-          <p className="text-slate-500">{step + 1} dari {steps.length}</p>
+          <p className="font-medium text-foreground/80">{current.label}</p>
+          <p className="text-muted-foreground">{step + 1} dari {steps.length}</p>
         </div>
         <div role="progressbar" aria-label="Progres melengkapi profil" aria-valuemin={0} aria-valuemax={steps.length} aria-valuenow={step + 1} aria-valuetext={`Langkah ${step + 1} dari ${steps.length}: ${current.label}`} className="flex gap-1.5">
-          {steps.map((item, index) => <span key={item.label} className={`h-1.5 flex-1 rounded-full ${index <= step ? "bg-indigo-600" : "bg-slate-100"}`} />)}
+          {steps.map((item, index) => <span key={item.label} className={`h-1.5 flex-1 rounded-full ${index <= step ? "bg-primary" : "bg-muted"}`} />)}
         </div>
       </header>
 
       <form onSubmit={next} className="flex flex-1 flex-col" aria-labelledby="onboarding-title">
         <div className="flex-1 px-6 pb-8 pt-3">
-          <div className="mb-5 flex size-14 items-center justify-center rounded-2xl bg-indigo-50 text-indigo-600"><Icon size={27} strokeWidth={1.75} aria-hidden="true" /></div>
-          <h1 id="onboarding-title" ref={headingRef} tabIndex={-1} className="text-[1.875rem] font-bold leading-tight tracking-tight text-slate-900 outline-none">{current.title}</h1>
-          <p className="mb-7 mt-3 text-base leading-relaxed text-slate-500">{current.description}</p>
+          <div className="mb-5 flex size-14 items-center justify-center rounded-2xl bg-secondary/40 text-primary"><Icon size={27} strokeWidth={1.75} aria-hidden="true" /></div>
+          <h1 id="onboarding-title" ref={headingRef} tabIndex={-1} className="text-[1.875rem] font-bold leading-tight tracking-tight text-foreground outline-none">{current.title}</h1>
+          <p className="mb-7 mt-3 text-base leading-relaxed text-muted-foreground">{current.description}</p>
 
           {step === 0 && (
             <div className="space-y-5">
@@ -130,11 +130,11 @@ export default function OnboardingPage() {
                 <label htmlFor="birth-date" className="mb-2 block text-sm font-semibold">Tanggal lahir</label>
                 <input id="birth-date" name="birthDate" type="date" value={birthDate} onChange={event => { setBirthDate(event.target.value); setError(""); }} required min="1900-01-01" max={today || undefined} autoComplete="bday" aria-describedby="age-hint" className={inputClass} />
               </div>
-              <div className="flex items-center justify-between rounded-2xl bg-slate-50 px-4 py-3">
-                <p className="text-sm text-slate-500">Umur kamu</p>
-                <output htmlFor="birth-date" aria-live="polite" className="font-semibold text-slate-700">{age === null ? "—" : `${age} tahun`}</output>
+              <div className="flex items-center justify-between rounded-2xl bg-background px-4 py-3">
+                <p className="text-sm text-muted-foreground">Umur kamu</p>
+                <output htmlFor="birth-date" aria-live="polite" className="font-semibold text-foreground">{age === null ? "—" : `${age} tahun`}</output>
               </div>
-              <p id="age-hint" className="text-sm leading-relaxed text-slate-500">Umur dihitung otomatis dari tanggal lahirmu.</p>
+              <p id="age-hint" className="text-sm leading-relaxed text-muted-foreground">Umur dihitung otomatis dari tanggal lahirmu.</p>
             </div>
           )}
 
@@ -147,15 +147,15 @@ export default function OnboardingPage() {
                     <option value="" disabled>Pilih jenjangmu</option>
                     {educationLevels.map(level => <option key={level} value={level}>{level}</option>)}
                   </select>
-                  <ChevronDown size={18} aria-hidden="true" className="pointer-events-none absolute right-4 top-4 text-slate-400" />
+                  <ChevronDown size={18} aria-hidden="true" className="pointer-events-none absolute right-4 top-4 text-muted-foreground" />
                 </div>
               </div>
               <div>
-                <label htmlFor="school" className="mb-2 block text-sm font-semibold">Sekolah / kampus <span className="font-normal text-slate-500">(opsional)</span></label>
+                <label htmlFor="school" className="mb-2 block text-sm font-semibold">Sekolah / kampus <span className="font-normal text-muted-foreground">(opsional)</span></label>
                 <input id="school" name="school" value={school} onChange={event => setSchool(event.target.value)} maxLength={120} autoComplete="organization" placeholder="Nama tempat belajarmu" className={inputClass} />
               </div>
               <div>
-                <label htmlFor="major" className="mb-2 block text-sm font-semibold">Jurusan <span className="font-normal text-slate-500">(opsional)</span></label>
+                <label htmlFor="major" className="mb-2 block text-sm font-semibold">Jurusan <span className="font-normal text-muted-foreground">(opsional)</span></label>
                 <input id="major" name="major" value={major} onChange={event => setMajor(event.target.value)} maxLength={100} placeholder="Contoh: Informatika" className={inputClass} />
               </div>
             </div>
@@ -167,12 +167,12 @@ export default function OnboardingPage() {
           {error && <p role="alert" className="mt-4 text-sm text-red-600">{error}</p>}
         </div>
 
-        <footer className="sticky bottom-0 border-t border-slate-100 bg-white px-6 pt-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:rounded-b-3xl">
+        <footer className="sticky bottom-0 border-t border-border bg-card px-6 pt-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:rounded-b-3xl">
           <div className="flex gap-3">
-            {step > 0 && <button type="button" onClick={() => { setError(""); setStep(step - 1); }} className="min-h-12 rounded-2xl border border-slate-200 px-5 text-sm font-semibold text-slate-600 hover:bg-slate-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600">Kembali</button>}
-            <button type="submit" className="min-h-12 flex-1 rounded-2xl bg-indigo-600 px-5 py-3 font-semibold text-white hover:bg-indigo-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600">{step === steps.length - 1 ? "Mulai cari teman" : "Lanjut"}</button>
+            {step > 0 && <button type="button" onClick={() => { setError(""); setStep(step - 1); }} className="min-h-12 rounded-2xl border border-input px-5 text-sm font-semibold text-foreground/80 hover:bg-background focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">Kembali</button>}
+            <button type="submit" className={`min-h-12 flex-1 rounded-2xl px-5 py-3 font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${step === steps.length - 1 ? "bg-accent text-accent-foreground hover:bg-accent/85" : "bg-primary text-primary-foreground hover:bg-primary/90"}`}>{step === steps.length - 1 ? "Mulai cari teman" : "Lanjut"}</button>
           </div>
-          <p className="mt-3 text-center text-xs leading-relaxed text-slate-500">{step === steps.length - 1 ? "Masih demo. Data belum disimpan." : "Sedikit lagi menuju teman belajar barumu."}</p>
+          <p className="mt-3 text-center text-xs leading-relaxed text-muted-foreground">{step === steps.length - 1 ? "Masih demo. Data belum disimpan." : "Sedikit lagi menuju teman belajar barumu."}</p>
         </footer>
       </form>
     </div>

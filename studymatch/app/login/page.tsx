@@ -29,7 +29,7 @@ export default function LoginPage() {
             autoComplete="username"
             required
             placeholder="nama@example.com"
-            className="min-h-12 w-full rounded-2xl border border-slate-200 px-4 py-3 text-base focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+            className="min-h-12 w-full rounded-2xl border border-input px-4 py-3 text-base focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           />
         </div>
         <div>
@@ -41,20 +41,20 @@ export default function LoginPage() {
             autoComplete="current-password"
             required
             placeholder="Isi password dummy"
-            className="min-h-12 w-full rounded-2xl border border-slate-200 px-4 py-3 text-base focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+            className="min-h-12 w-full rounded-2xl border border-input px-4 py-3 text-base focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           />
         </div>
-        <p id="demo-note" className="text-sm leading-relaxed text-slate-500">
+        <p id="demo-note" className="text-sm leading-relaxed text-muted-foreground">
           Mode demo: gunakan email berformat valid dan password dummy apa saja. Data tidak dikirim atau disimpan.
         </p>
         <button
           type="submit"
           aria-describedby="demo-note"
-          className="min-h-12 w-full rounded-2xl bg-indigo-600 px-5 py-3 font-semibold text-white hover:bg-indigo-700 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600"
+          className="min-h-12 w-full rounded-2xl bg-primary px-5 py-3 font-semibold text-primary-foreground hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
         >
           Masuk
         </button>
-        <p className="text-center text-sm text-slate-500">Belum punya akun? <Link href="/register" className="font-medium text-indigo-600 underline">Daftar</Link></p>
+        <p className="text-center text-sm text-muted-foreground">Belum punya akun? <Link href="/register" className="font-medium text-primary underline">Daftar</Link></p>
       </form>
     </div>
   );
