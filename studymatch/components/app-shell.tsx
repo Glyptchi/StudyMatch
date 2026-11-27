@@ -4,6 +4,7 @@ import { ViewTransition, type ReactNode } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AppNavigation } from "@/components/app-navigation";
+import { getInitials, useProfileName } from "@/lib/browser-store";
 
 function PageTransition({ children, route }: { children: ReactNode; route: string }) {
   return (
@@ -15,6 +16,7 @@ function PageTransition({ children, route }: { children: ReactNode; route: strin
 
 export function AppShell({ children }: { children: ReactNode }) {
   const pathname = usePathname();
+  const { name } = useProfileName();
 
   if (pathname === "/") return <PageTransition route={pathname}>{children}</PageTransition>;
 
@@ -43,8 +45,8 @@ export function AppShell({ children }: { children: ReactNode }) {
       <header className="flex shrink-0 items-center justify-between border-b border-border px-6 py-5 lg:px-8">
         <Link href="/" className="text-xl font-bold tracking-tight text-primary">StudyMatch<span className="text-accent">.</span></Link>
         <Link href="/profil" aria-label="Buka profil kamu" className="flex items-center gap-3">
-          <span className="hidden text-sm font-medium text-foreground/80 lg:inline">Alex Saputra</span>
-          <span className="flex size-9 items-center justify-center rounded-full bg-secondary/40 text-sm font-semibold text-primary">AS</span>
+          <span className="hidden max-w-48 truncate text-sm font-medium text-foreground/80 lg:inline">{name ?? "Profil kamu"}</span>
+          <span className="flex size-9 items-center justify-center rounded-full bg-secondary/40 text-sm font-semibold text-primary">{getInitials(name)}</span>
         </Link>
       </header>
       <div className="flex min-h-0 flex-1 flex-col lg:flex-row">

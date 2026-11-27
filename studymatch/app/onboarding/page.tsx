@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { BookOpen, Check, ChevronDown, GraduationCap, Heart, Sparkles, UserRound } from "lucide-react";
+import { saveProfileName } from "@/lib/browser-store";
 
 const interests = ["Teknologi", "Desain", "Musik", "Film", "Membaca", "Gaming", "Olahraga", "Fotografi", "Menulis", "Bisnis", "Bahasa", "Traveling"];
 const subjects = ["React", "Python", "UI/UX", "Matematika", "Bahasa Inggris", "Public Speaking", "Menulis", "Data Science", "Bisnis", "Desain Grafis"];
@@ -95,6 +96,10 @@ export default function OnboardingPage() {
     }
     setError("");
     if (step === steps.length - 1) {
+      if (!saveProfileName(name)) {
+        setError("Nama belum bisa disimpan di browser. Coba lagi, ya.");
+        return;
+      }
       router.push("/swipe");
     } else {
       setStep(step + 1);
@@ -172,7 +177,7 @@ export default function OnboardingPage() {
             {step > 0 && <button type="button" onClick={() => { setError(""); setStep(step - 1); }} className="min-h-12 rounded-2xl border border-input px-5 text-sm font-semibold text-foreground/80 hover:bg-background focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">Kembali</button>}
             <button type="submit" className={`min-h-12 flex-1 rounded-2xl px-5 py-3 font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${step === steps.length - 1 ? "bg-accent text-accent-foreground hover:bg-accent/85" : "bg-primary text-primary-foreground hover:bg-primary/90"}`}>{step === steps.length - 1 ? "Mulai cari teman" : "Lanjut"}</button>
           </div>
-          <p className="mt-3 text-center text-xs leading-relaxed text-muted-foreground">{step === steps.length - 1 ? "Masih demo. Data belum disimpan." : "Sedikit lagi menuju teman belajar barumu."}</p>
+          <p className="mt-3 text-center text-xs leading-relaxed text-muted-foreground">{step === steps.length - 1 ? "Namamu akan disimpan di browser ini." : "Sedikit lagi menuju teman belajar barumu."}</p>
         </footer>
       </form>
     </div>

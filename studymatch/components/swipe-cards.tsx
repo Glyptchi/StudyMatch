@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Heart, X } from "lucide-react";
 import { animate, motion, useMotionValue, useReducedMotion, useTransform, type AnimationPlaybackControls, type PanInfo } from "motion/react";
 import { students } from "@/lib/dummy-data";
+import { addLikedStudent } from "@/lib/browser-store";
 
 type Student = (typeof students)[number];
 
@@ -149,7 +150,8 @@ export function SwipeCards() {
 
   function handleDecision(liked: boolean, restoreFocus: boolean) {
     restoreFocusRef.current = restoreFocus;
-    setFeedback(liked ? `Kamu menyukai ${student.name}.` : `${student.name} dilewati.`);
+    const saved = !liked || addLikedStudent(student.id);
+    setFeedback(!saved ? "Suka belum tersimpan. Coba lagi." : liked ? `Kamu menyukai ${student.name}.` : `${student.name} dilewati.`);
     setIndex(current => (current + 1) % students.length);
     setIsLeaving(false);
   }
