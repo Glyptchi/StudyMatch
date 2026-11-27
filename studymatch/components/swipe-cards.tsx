@@ -3,8 +3,8 @@
 import { useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type Ref } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { GraduationCap, Heart, X } from "lucide-react";
-import { animate, motion, useMotionValue, useReducedMotion, useTransform, type AnimationPlaybackControls, type PanInfo } from "motion/react";
+import { BookOpen, GraduationCap, X } from "lucide-react";
+import { animate, motion, useMotionValue, useMotionValueEvent, useReducedMotion, useTransform, type AnimationPlaybackControls, type MotionValue, type PanInfo } from "motion/react";
 import { students } from "@/lib/dummy-data";
 import { addLikedStudent } from "@/lib/browser-store";
 
@@ -29,11 +29,12 @@ function ProfileContent({ student }: { student: Student }) {
 
 type SwipeDeckControls = { choose: (liked: boolean) => void; focus: () => void };
 
-function SwipeDeck({ student, nextStudent, onDecision, onBusyChange, ref }: {
+function SwipeDeck({ student, nextStudent, onDecision, onBusyChange, progress, ref }: {
   student: Student;
   nextStudent: Student;
   onDecision: (liked: boolean, restoreFocus: boolean) => void;
   onBusyChange: (busy: boolean) => void;
+  progress: MotionValue<number>;
   ref: Ref<SwipeDeckControls>;
 }) {
   const [isLeaving, setIsLeaving] = useState(false);
@@ -44,10 +45,13 @@ function SwipeDeck({ student, nextStudent, onDecision, onBusyChange, ref }: {
   const reduceMotion = useReducedMotion();
   const x = useMotionValue(0);
   const rotate = useTransform(x, value => reduceMotion ? 0 : Math.max(-12, Math.min(12, value / 18)));
-  const likeOpacity = useTransform(x, [15, 90], [0, 1]);
-  const passOpacity = useTransform(x, [-90, -15], [1, 0]);
   const previewScale = useTransform(x, [-150, 0, 150], [1, 0.96, 1]);
   const previewY = useTransform(x, [-150, 0, 150], [0, 8, 0]);
+
+  useMotionValueEvent(x, "change", value => {
+    const threshold = Math.min(140, (cardRef.current?.offsetWidth ?? 390) * 0.28);
+    progress.set(Math.max(-1, Math.min(1, value / threshold)));
+  });
 
   useEffect(() => {
     mountedRef.current = true;
@@ -127,8 +131,6 @@ function SwipeDeck({ student, nextStudent, onDecision, onBusyChange, ref }: {
         style={{ x, rotate, touchAction: "pan-y pinch-zoom", transformOrigin: "50% 80%" }}
         className={`absolute inset-0 z-10 overflow-hidden bg-[#12312d] select-none focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-accent lg:rounded-3xl ${isLeaving ? "cursor-default" : "cursor-grab active:cursor-grabbing"}`}>
         <ProfileContent student={student} />
-        <motion.div aria-hidden="true" style={{ opacity: likeOpacity }} className="pointer-events-none absolute top-24 left-5 -rotate-12 rounded-xl border-4 border-accent bg-accent/95 px-4 py-2 text-3xl font-extrabold tracking-wider text-accent-foreground">LIKE</motion.div>
-        <motion.div aria-hidden="true" style={{ opacity: passOpacity }} className="pointer-events-none absolute top-24 right-5 rotate-12 rounded-xl border-4 border-primary bg-secondary/95 px-4 py-2 text-3xl font-extrabold tracking-wider text-secondary-foreground">NOPE</motion.div>
       </motion.article>
     </div>
   );
@@ -140,14 +142,23 @@ export function SwipeCards() {
   const [isLeaving, setIsLeaving] = useState(false);
   const deckRef = useRef<SwipeDeckControls>(null);
   const restoreFocusRef = useRef(false);
+  const reduceMotion = useReducedMotion();
+  const progress = useMotionValue(0);
+  const bookScale = useTransform(progress, [0, 1], [1, 1.25]);
+  const passScale = useTransform(progress, [-1, 0], [1.25, 1]);
+  const bookOpacity = useTransform(progress, [-1, 0, 1], [0, 0.75, 1]);
+  const passOpacity = useTransform(progress, [-1, 0, 1], [1, 0.75, 0]);
+  const bookBackground = useTransform(progress, [0, 1], ["#000000", "#f4a340"]);
+  const bookColor = useTransform(progress, [0, 1], ["#ffffff", "#12312d"]);
   const student = students[index];
 
   useLayoutEffect(() => {
+    progress.jump(0);
     if (restoreFocusRef.current) {
       deckRef.current?.focus();
       restoreFocusRef.current = false;
     }
-  }, [index]);
+  }, [index, progress]);
 
   function handleDecision(liked: boolean, restoreFocus: boolean) {
     restoreFocusRef.current = restoreFocus;
@@ -159,7 +170,7 @@ export function SwipeCards() {
 
   return (
     <div className="relative isolate mx-auto flex min-h-0 w-full max-w-[480px] flex-1 flex-col overflow-hidden bg-[#12312d] lg:rounded-3xl">
-      <SwipeDeck key={student.id} ref={deckRef} student={student} nextStudent={students[(index + 1) % students.length]} onDecision={handleDecision} onBusyChange={setIsLeaving} />
+      <SwipeDeck key={student.id} ref={deckRef} student={student} nextStudent={students[(index + 1) % students.length]} onDecision={handleDecision} onBusyChange={setIsLeaving} progress={progress} />
       <div className="pointer-events-none absolute inset-x-0 top-0 z-20 h-28 bg-linear-to-b from-[#12312d]/60 to-transparent" aria-hidden="true" />
       <div className="absolute inset-x-0 top-0 z-20 flex items-center justify-between px-6 py-5 text-white">
         <Link href="/" className="text-xl font-bold tracking-tight lg:hidden">StudyMatch<span className="text-accent">.</span></Link>
@@ -167,8 +178,8 @@ export function SwipeCards() {
       </div>
       <div className="absolute inset-x-0 bottom-0 z-20 flex flex-col items-center gap-3 px-5 pb-5 [@media(max-height:650px)]:gap-2 [@media(max-height:650px)]:pb-4">
         <div className="flex items-center justify-center gap-6">
-          <button onClick={() => deckRef.current?.choose(false)} disabled={isLeaving} aria-label={`Lewati ${student.name}`} className="flex size-14 items-center justify-center rounded-full bg-secondary text-secondary-foreground shadow-lg transition-colors hover:bg-secondary/85 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white disabled:cursor-wait disabled:opacity-60"><X size={27} aria-hidden="true" /><span className="sr-only">Lewati</span></button>
-          <button onClick={() => deckRef.current?.choose(true)} disabled={isLeaving} aria-label={`Suka ${student.name}`} className="flex size-16 items-center justify-center rounded-full bg-accent text-accent-foreground shadow-lg transition-colors hover:bg-accent/85 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white disabled:cursor-wait disabled:opacity-60"><Heart size={29} aria-hidden="true" /><span className="sr-only">Suka</span></button>
+          <motion.button onClick={() => deckRef.current?.choose(false)} disabled={isLeaving} aria-label={`Lewati ${student.name}`} style={{ scale: reduceMotion ? 1 : passScale, opacity: passOpacity }} className="flex size-14 items-center justify-center rounded-full bg-black text-white shadow-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white disabled:cursor-wait"><X size={27} aria-hidden="true" /><span className="sr-only">Lewati</span></motion.button>
+          <motion.button onClick={() => deckRef.current?.choose(true)} disabled={isLeaving} aria-label={`Suka ${student.name}`} style={{ scale: reduceMotion ? 1 : bookScale, opacity: bookOpacity, backgroundColor: bookBackground, color: bookColor }} className="flex size-14 items-center justify-center rounded-full shadow-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white disabled:cursor-wait"><BookOpen size={29} aria-hidden="true" /><span className="sr-only">Suka</span></motion.button>
         </div>
         <p id="swipe-instructions" className="sr-only">Geser kanan untuk Suka, kiri untuk Lewati. Kamu juga bisa memakai tombol atau tombol panah keyboard.</p>
         <p role="status" className="min-h-4 text-center text-xs leading-4 text-white/90">{feedback || "Geser kanan untuk Suka, kiri untuk Lewati."}</p>
