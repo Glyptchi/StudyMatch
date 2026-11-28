@@ -2,8 +2,9 @@
 
 import { readBrowserValue as read, writeBrowserValue as write, useBrowserValue } from "@/lib/browser-storage";
 import { students } from "@/lib/dummy-data";
-import { educationLevels, emptyProfile, hobbyOptions, MAX_PROFILE_STORIES, MAX_STORY_PHOTO_LENGTH, purposeOptions, storyCategories, subjectOptions, type Profile, type ProfileStory } from "@/lib/profile-data";
+import { educationLevels, emptyProfile, hobbyOptions, MAX_PROFILE_STORIES, MAX_STORY_PHOTO_LENGTH, purposeOptions, storyCategories, subjectOptions, type Profile, type ProfilePreviewSettings, type ProfileStory } from "@/lib/profile-data";
 import { normalizeProfilePhoto } from "@/lib/profile-photo";
+import { normalizeProfilePreview } from "@/lib/profile-preview";
 
 const PROFILE_KEY = "studymatch.profile.v1";
 const PROFILE_NAME_KEY = "studymatch.profile-name.v1";
@@ -71,7 +72,7 @@ function parseProfile(value: string | null, legacyName: string | null): Profile 
     const parsed: unknown = JSON.parse(value ?? "{}");
     if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) data = parsed as Record<string, unknown>;
   } catch { /* Keep the existing name if an older or malformed record is found. */ }
-  return {
+  const profile: Profile = {
     ...emptyProfile,
     name: text(data.name, 60) || text(legacyName, 60),
     photo: normalizeProfilePhoto(data.photo),
@@ -88,6 +89,7 @@ function parseProfile(value: string | null, legacyName: string | null): Profile 
     goals: choices(data.goals, subjectOptions),
     stories: parseStories(data.stories),
   };
+  return { ...profile, preview: normalizeProfilePreview(data.preview, profile) };
 }
 
 export function useProfile() {
@@ -113,6 +115,11 @@ export function saveProfileMedia(media: Partial<Pick<Profile, "photo" | "stories
     photo: "photo" in media ? normalizeProfilePhoto(media.photo) : current.photo,
     stories: "stories" in media ? parseStories(media.stories) : current.stories,
   }));
+}
+
+export function saveProfilePreview(preview: ProfilePreviewSettings) {
+  const current = parseProfile(read(PROFILE_KEY), read(PROFILE_NAME_KEY));
+  return write(PROFILE_KEY, JSON.stringify({ ...current, preview: normalizeProfilePreview(preview, current) }));
 }
 
 export function appendProfileStories(stories: ProfileStory[]) {

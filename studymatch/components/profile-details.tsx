@@ -16,7 +16,7 @@ function Tags({ title, items }: { title: string; items: string[] }) {
 }
 
 export function ProfileDetails({ profile, open, onOpenChange, returnFocusRef, actions }: {
-  profile: Omit<Profile, "schoolId" | "majorId">;
+  profile: Omit<Profile, "schoolId" | "majorId" | "preview">;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   returnFocusRef?: RefObject<HTMLElement | null>;

@@ -10,6 +10,18 @@ export const purposeOptions = [
 export const storyCategories = ["Prestasi", "Pengalaman", "Sertifikat", "Karya & minat"] as const;
 export const MAX_PROFILE_STORIES = 6;
 export const MAX_STORY_PHOTO_LENGTH = 160_000;
+export const MAX_PREVIEW_TAGS = 5;
+
+export type ProfilePreviewSettings = {
+  showEducation: boolean;
+  showSchool: boolean;
+  showBio: boolean;
+  // null follows the current profile automatically; [] deliberately hides all tags.
+  tags: string[] | null;
+};
+export const defaultPreviewSettings: ProfilePreviewSettings = {
+  showEducation: true, showSchool: true, showBio: false, tags: null,
+};
 
 export type ProfileStory = {
   id: string;
@@ -30,10 +42,11 @@ export type Profile = EducationValue & {
   skills: string[];
   goals: string[];
   stories: ProfileStory[];
+  preview: ProfilePreviewSettings;
 };
 
 export const emptyProfile: Profile = {
-  name: "", photo: "", birthDate: "", bio: "", education: "", school: "", schoolId: "", major: "", majorId: "", purposes: [], hobbies: [], skills: [], goals: [], stories: [],
+  name: "", photo: "", birthDate: "", bio: "", education: "", school: "", schoolId: "", major: "", majorId: "", purposes: [], hobbies: [], skills: [], goals: [], stories: [], preview: defaultPreviewSettings,
 };
 
 export function getAge(birthDate: string, today: string) {

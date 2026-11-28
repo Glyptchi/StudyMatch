@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import Image from "next/image";
-import { Camera, GraduationCap, ImagePlus, Pencil, UserRound } from "lucide-react";
+import { Camera, GraduationCap, Image as ImageIcon, Pencil, UserRound } from "lucide-react";
 import { getInitials, useProfile } from "@/lib/browser-store";
 import { getAge } from "@/lib/profile-data";
 import { ProfileGallery } from "@/components/profile-gallery";
@@ -32,7 +32,6 @@ export default function ProfilPage() {
     <div className="mx-auto max-w-5xl">
       <div className="mb-9 flex items-center justify-between">
         <h1 className="text-lg font-semibold">Profil saya</h1>
-        <span className="text-sm text-muted-foreground">Ini kamu di StudyMatch.</span>
       </div>
       {!isReady ? <p role="status" className="py-16 text-center text-muted-foreground">Memuat profil…</p> : (
         <div className="lg:grid lg:grid-cols-[280px_minmax(0,1fr)] lg:items-start lg:gap-16">
@@ -41,16 +40,14 @@ export default function ProfilPage() {
               <div className="relative flex size-40 items-center justify-center overflow-hidden rounded-full border-4 border-card bg-secondary text-5xl font-bold text-secondary-foreground ring-4 ring-primary ring-offset-4 ring-offset-card lg:size-48 lg:text-6xl">
                 {profile.photo ? <Image src={profile.photo} alt={`Foto profil ${profile.name || "kamu"}`} fill sizes="192px" unoptimized className="object-cover object-[50%_20%]" /> : profile.name ? getInitials(profile.name) : <UserRound size={64} strokeWidth={1.5} aria-hidden="true" />}
               </div>
-              <AddMediaButton kind="photo" storyCount={profile.stories.length} ariaLabel="Ubah foto profil" className="absolute right-0 bottom-0 flex size-12 items-center justify-center rounded-full border-4 border-card bg-accent text-accent-foreground shadow-sm hover:bg-accent/85"><Camera size={18} aria-hidden="true" /></AddMediaButton>
             </div>
             <h2 className="mt-7 max-w-full text-3xl font-bold tracking-tight wrap-anywhere">{profile.name || "Lengkapi profilmu"}{age !== null && <span className="font-normal text-muted-foreground">, {age}</span>}</h2>
             {education && <p className="mt-3 max-w-full text-sm leading-relaxed text-muted-foreground wrap-anywhere">{education}</p>}
-            <div className="mt-6 flex w-full max-w-sm gap-3">
-              <Link href="/profil/edit" className="inline-flex min-h-12 min-w-0 flex-1 items-center justify-center gap-2 rounded-full bg-accent px-3 py-3 text-sm font-semibold text-accent-foreground hover:bg-accent/85"><Pencil size={17} className="shrink-0" aria-hidden="true" />Edit profil</Link>
-              <AddMediaButton storyCount={profile.stories.length} className="inline-flex min-h-12 min-w-0 flex-1 items-center justify-center gap-2 rounded-full bg-secondary px-3 py-3 text-sm font-semibold text-secondary-foreground hover:bg-secondary/70"><ImagePlus size={17} className="shrink-0" aria-hidden="true" />Tambah media</AddMediaButton>
+            <div role="group" aria-label="Aksi profil" className="mt-7 grid w-full max-w-xs grid-cols-3 items-end gap-4">
+              <div className="flex flex-col items-center"><Link href="/profil/pratinjau" aria-label="Atur preview" className="flex size-14 items-center justify-center rounded-full border border-border bg-card text-primary shadow-sm hover:bg-secondary/30"><ImageIcon size={25} aria-hidden="true" /></Link><span className="mt-2 min-h-10 text-sm font-medium">Atur preview</span></div>
+              <div className="flex flex-col items-center"><Link href="/profil/edit" aria-label="Edit profil" className="flex size-20 items-center justify-center rounded-full bg-accent text-accent-foreground shadow-lg shadow-accent/20 hover:bg-accent/85"><Pencil size={32} aria-hidden="true" /></Link><span className="mt-2 min-h-10 text-sm font-semibold">Edit profil</span></div>
+              <div className="flex flex-col items-center"><AddMediaButton storyCount={profile.stories.length} ariaLabel="Tambah media" className="flex size-14 items-center justify-center rounded-full bg-secondary text-secondary-foreground shadow-sm hover:bg-secondary/70"><Camera size={25} aria-hidden="true" /></AddMediaButton><span className="mt-2 min-h-10 text-sm font-medium">Tambah media</span></div>
             </div>
-            <Link href="/profil/edit#preview" className="mt-3 inline-flex min-h-11 items-center text-sm font-semibold text-primary underline underline-offset-4">Lihat tampilan Swipe</Link>
-            <p className="mt-4 max-w-64 text-sm leading-relaxed text-muted-foreground">Ceritakan dirimu. Teman belajar yang cocok berawal dari kenalan.</p>
           </div>
 
           <div className="min-w-0 divide-y divide-border border-t border-border lg:border-t-0">
