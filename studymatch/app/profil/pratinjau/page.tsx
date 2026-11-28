@@ -27,7 +27,7 @@ export default function ProfilePreviewPage() {
         <article aria-label={`Pratinjau profil ${student.name}`} style={{ height: "clamp(480px, calc(100dvh - 360px), 680px)" }} className="relative mx-auto w-full max-w-[390px] overflow-hidden rounded-3xl bg-[#12312d]">
           <SwipeProfileContent student={student} />
           <span className="absolute top-5 right-5 rounded-full border border-white/20 bg-[#12312d]/30 px-3 py-1 text-xs font-medium text-white backdrop-blur-sm">Pratinjau</span>
-          <Link href="/profil/edit#photo" className="absolute inset-x-6 bottom-6 flex min-h-12 items-center justify-center rounded-full bg-accent px-5 py-3 text-sm font-semibold text-accent-foreground hover:bg-accent/85">{profile.photo ? "Edit foto profil" : "Tambahkan foto profil"}</Link>
+          <Link href="/profil/media#photo" className="absolute inset-x-6 bottom-6 flex min-h-12 items-center justify-center rounded-full bg-accent px-5 py-3 text-sm font-semibold text-accent-foreground hover:bg-accent/85">{profile.photo ? "Edit foto profil" : "Tambahkan foto profil"}</Link>
         </article>
       )}
       <button ref={detailsButtonRef} type="button" onClick={() => setDetailsOpen(true)} disabled={!isReady} aria-haspopup="dialog" aria-expanded={detailsOpen} className="mx-auto mt-4 flex min-h-12 items-center rounded-full bg-primary px-6 text-sm font-semibold text-primary-foreground">Lihat profil lengkap</button>

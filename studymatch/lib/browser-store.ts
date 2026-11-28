@@ -136,6 +136,11 @@ export function saveProfile(profile: Profile) {
   return write(PROFILE_KEY, JSON.stringify(normalized));
 }
 
+export function saveProfileMedia(media: Pick<Profile, "photo" | "stories">) {
+  const current = parseProfile(read(PROFILE_KEY), read(PROFILE_NAME_KEY));
+  return write(PROFILE_KEY, JSON.stringify({ ...current, photo: normalizeProfilePhoto(media.photo), stories: parseStories(media.stories) }));
+}
+
 export function saveProfileName(name: string) {
   const trimmed = name.trim();
   return trimmed.length > 0 && trimmed.length <= 60 && saveProfile({ ...parseProfile(read(PROFILE_KEY), read(PROFILE_NAME_KEY)), name: trimmed });

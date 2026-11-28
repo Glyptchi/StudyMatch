@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { GraduationCap, Pencil, UserRound } from "lucide-react";
+import { Camera, GraduationCap, ImagePlus, Pencil, UserRound } from "lucide-react";
 import { getInitials, useProfile } from "@/lib/browser-store";
 import { getAge } from "@/lib/profile-data";
 import { ProfileGallery } from "@/components/profile-gallery";
@@ -44,11 +44,14 @@ export default function ProfilPage() {
               <div className="relative flex size-40 items-center justify-center overflow-hidden rounded-full border-4 border-card bg-secondary text-5xl font-bold text-secondary-foreground ring-4 ring-primary ring-offset-4 ring-offset-card lg:size-48 lg:text-6xl">
                 {profile.photo ? <Image src={profile.photo} alt={`Foto profil ${profile.name || "kamu"}`} fill sizes="192px" unoptimized className="object-cover object-[50%_20%]" /> : profile.name ? getInitials(profile.name) : <UserRound size={64} strokeWidth={1.5} aria-hidden="true" />}
               </div>
-              <Link href="/profil/edit" aria-label="Ubah profil" className="absolute right-0 bottom-0 flex size-12 items-center justify-center rounded-full border-4 border-card bg-accent text-accent-foreground shadow-sm hover:bg-accent/85"><Pencil size={18} aria-hidden="true" /></Link>
+              <Link href="/profil/media#photo" aria-label="Ubah foto profil" className="absolute right-0 bottom-0 flex size-12 items-center justify-center rounded-full border-4 border-card bg-accent text-accent-foreground shadow-sm hover:bg-accent/85"><Camera size={18} aria-hidden="true" /></Link>
             </div>
             <h2 className="mt-7 max-w-full text-3xl font-bold tracking-tight wrap-anywhere">{profile.name || "Lengkapi profilmu"}{age !== null && <span className="font-normal text-muted-foreground">, {age}</span>}</h2>
             {education && <p className="mt-3 max-w-full text-sm leading-relaxed text-muted-foreground wrap-anywhere">{education}</p>}
-            <Link href="/profil/edit" className="mt-6 inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-accent px-7 py-3 font-semibold text-accent-foreground hover:bg-accent/85"><Pencil size={17} aria-hidden="true" />Edit profil</Link>
+            <div className="mt-6 flex w-full max-w-sm gap-3">
+              <Link href="/profil/edit" className="inline-flex min-h-12 min-w-0 flex-1 items-center justify-center gap-2 rounded-full bg-accent px-3 py-3 text-sm font-semibold text-accent-foreground hover:bg-accent/85"><Pencil size={17} className="shrink-0" aria-hidden="true" />Edit profil</Link>
+              <Link href="/profil/media" className="inline-flex min-h-12 min-w-0 flex-1 items-center justify-center gap-2 rounded-full bg-secondary px-3 py-3 text-sm font-semibold text-secondary-foreground hover:bg-secondary/70"><ImagePlus size={17} className="shrink-0" aria-hidden="true" />Tambah media</Link>
+            </div>
             <Link href="/profil/pratinjau" className="mt-3 inline-flex min-h-11 items-center text-sm font-semibold text-primary underline underline-offset-4">Lihat tampilan Swipe</Link>
             <p className="mt-4 max-w-64 text-sm leading-relaxed text-muted-foreground">Ceritakan dirimu. Teman belajar yang cocok berawal dari kenalan.</p>
           </div>
@@ -70,7 +73,7 @@ export default function ProfilPage() {
             <ProfileInterests title="Hobi & minat" items={profile.hobbies} emptyText="Tambahkan hal yang kamu suka" section="hobbies" />
             <ProfileInterests title="Yang bisa aku bantu" items={profile.skills} emptyText="Tambahkan kemampuanmu" section="skills" />
             <ProfileInterests title="Ingin belajar" items={profile.goals} emptyText="Tambahkan minat belajarmu" section="goals" />
-            <section className="py-6"><div className="mb-5 flex items-center justify-between gap-3"><h3 className="text-lg font-semibold">Cerita & pencapaian</h3><Link href="/profil/edit#stories" className="inline-flex min-h-11 items-center text-sm font-semibold text-primary underline underline-offset-4">Kelola foto</Link></div><ProfileGallery stories={profile.stories} /></section>
+            <section className="py-6"><div className="mb-5 flex items-center justify-between gap-3"><h3 className="text-lg font-semibold">Cerita & pencapaian</h3><Link href="/profil/media#stories" className="inline-flex min-h-11 items-center text-sm font-semibold text-primary underline underline-offset-4">Kelola foto</Link></div><ProfileGallery stories={profile.stories} /></section>
           </div>
         </div>
       )}
