@@ -1,7 +1,7 @@
 import type { EducationValue } from "@/lib/education-options";
 export { educationLevels } from "@/lib/education-options";
 
-export const hobbyOptions = ["Teknologi", "Desain", "Musik", "Film", "Membaca", "Gaming", "Olahraga", "Fotografi", "Menulis", "Bisnis", "Bahasa", "Traveling"];
+export const hobbyOptions = ["Teknologi", "Desain", "Musik", "Film", "Membaca", "Gaming", "Olahraga", "Fotografi", "Menulis", "Bisnis", "Bahasa", "Traveling", "Sejarah", "Self improvement"];
 export const subjectOptions = ["React", "Python", "UI/UX", "Matematika", "Bahasa Inggris", "Public Speaking", "Menulis", "Data Science", "Bisnis", "Desain Grafis"];
 export const purposeOptions = [
   "Lomba & kompetisi", "Belajar akademik", "Persiapan ujian", "Projek kolaborasi",

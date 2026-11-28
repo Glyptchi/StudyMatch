@@ -5,6 +5,7 @@ import Link from "next/link";
 import { BookOpen, ChevronUp, MessageCircle, RotateCcw, X } from "lucide-react";
 import { animate, motion, useMotionValue, useMotionValueEvent, useReducedMotion, useTransform, type AnimationPlaybackControls, type MotionValue, type PanInfo } from "motion/react";
 import { students } from "@/lib/dummy-data";
+import type { ExploreCategory } from "@/lib/explore-categories";
 import { addLikedStudent, getLikedStudentIds, removeLikedStudent } from "@/lib/browser-store";
 import { SwipeProfileContent as ProfileContent } from "@/components/swipe-profile-content";
 import { ProfileDetails } from "@/components/profile-details";
@@ -147,7 +148,7 @@ function SwipeDeck({ student, nextStudent, isLeaving, onDecision, onBusyChange, 
   );
 }
 
-export function SwipeCards() {
+export function SwipeCards({ profiles = students, category }: { profiles?: Student[]; category?: ExploreCategory }) {
   const [index, setIndex] = useState(0);
   const [history, setHistory] = useState<{ index: number; addedLike: boolean }[]>([]);
   const [isLeaving, setIsLeaving] = useState(false);
@@ -167,7 +168,7 @@ export function SwipeCards() {
   const passBackground = useTransform(progress, [-1, 0], ["#000000", BUTTON_BACKGROUND]);
   const bookBackground = useTransform(progress, [0, 1], [BUTTON_BACKGROUND, "#f4a340"]);
   const bookColor = useTransform(progress, [0, 1], ["#ffffff", "#12312d"]);
-  const student = students[index];
+  const student = profiles[index];
 
   useLayoutEffect(() => {
     progress.jump(0);
@@ -182,7 +183,7 @@ export function SwipeCards() {
     const wasLiked = getLikedStudentIds().includes(student.id);
     const saved = !liked || addLikedStudent(student.id);
     setHistory(current => [...current, { index, addedLike: liked && saved && !wasLiked }]);
-    setIndex(current => (current + 1) % students.length);
+    setIndex(current => (current + 1) % profiles.length);
     setIsLeaving(false);
   }
 
@@ -194,7 +195,7 @@ export function SwipeCards() {
   function undoSwipe() {
     const previous = history.at(-1);
     if (!previous || isLeaving) return;
-    const previousStudent = students[previous.index];
+    const previousStudent = profiles[previous.index];
     if (previous.addedLike && !removeLikedStudent(previousStudent.id)) {
       return;
     }
@@ -205,11 +206,10 @@ export function SwipeCards() {
 
   return (
     <div className="relative isolate mx-auto flex min-h-0 w-full max-w-[480px] flex-1 flex-col overflow-hidden bg-[#12312d] lg:rounded-3xl">
-      <SwipeDeck key={student.id} ref={deckRef} student={student} nextStudent={students[(index + 1) % students.length]} isLeaving={isLeaving} onDecision={handleDecision} onBusyChange={setIsLeaving} onOpenDetails={() => setDetailsOpen(true)} progress={progress} />
+      <SwipeDeck key={student.id} ref={deckRef} student={student} nextStudent={profiles[(index + 1) % profiles.length]} isLeaving={isLeaving} onDecision={handleDecision} onBusyChange={setIsLeaving} onOpenDetails={() => setDetailsOpen(true)} progress={progress} />
       <div className="pointer-events-none absolute inset-x-0 top-0 z-20 h-28 bg-linear-to-b from-[#12312d]/60 to-transparent" aria-hidden="true" />
-      <div className="absolute inset-x-0 top-0 z-20 flex items-center justify-between px-6 py-5 text-white">
-        <Link href="/" className="text-xl font-bold tracking-tight lg:hidden">StudyMatch<span className="text-accent">.</span></Link>
-        <span className="ml-auto rounded-full border border-white/20 bg-[#12312d]/30 px-3 py-1 text-xs font-medium backdrop-blur-sm">Profil demo</span>
+      <div className="absolute inset-x-0 top-0 z-20 flex items-center justify-between gap-3 px-5 py-4 text-white">
+        {category ? <><Link href="/explore" className="min-w-0 rounded-full border border-white/20 bg-[#12312d]/50 px-3 py-2 text-sm font-semibold backdrop-blur-sm focus-visible:outline-2 focus-visible:outline-white"><span className="sr-only">Explore: </span>{category.title}</Link><Link href="/swipe" className="flex min-h-11 shrink-0 items-center gap-1.5 rounded-full bg-[#12312d]/50 px-3 text-sm font-medium backdrop-blur-sm focus-visible:outline-2 focus-visible:outline-white" aria-label="Tampilkan semua profil">Semua<X size={16} aria-hidden="true" /></Link></> : <><Link href="/" className="text-xl font-bold tracking-tight lg:hidden">StudyMatch<span className="text-accent">.</span></Link><span className="ml-auto rounded-full border border-white/20 bg-[#12312d]/30 px-3 py-1 text-xs font-medium backdrop-blur-sm">Profil demo</span></>}
       </div>
       <div className="absolute inset-x-0 bottom-0 z-20 flex flex-col items-center gap-1 px-5 pb-2">
         <div className="flex w-full max-w-[320px] items-center justify-between gap-4">
