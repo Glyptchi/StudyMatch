@@ -1,11 +1,15 @@
 "use client";
 
 import Link from "next/link";
+import { useRef, useState } from "react";
 import { SwipeProfileContent } from "@/components/swipe-profile-content";
 import { useProfile } from "@/lib/browser-store";
+import { ProfileDetails } from "@/components/profile-details";
 
 export default function ProfilePreviewPage() {
   const { profile, isReady } = useProfile();
+  const [detailsOpen, setDetailsOpen] = useState(false);
+  const detailsButtonRef = useRef<HTMLButtonElement>(null);
   const student = {
     name: profile.name || "Namamu",
     photo: profile.photo,
@@ -26,6 +30,8 @@ export default function ProfilePreviewPage() {
           <Link href="/profil/edit#photo" className="absolute inset-x-6 bottom-6 flex min-h-12 items-center justify-center rounded-full bg-accent px-5 py-3 text-sm font-semibold text-accent-foreground hover:bg-accent/85">{profile.photo ? "Edit foto profil" : "Tambahkan foto profil"}</Link>
         </article>
       )}
+      <button ref={detailsButtonRef} type="button" onClick={() => setDetailsOpen(true)} disabled={!isReady} aria-haspopup="dialog" aria-expanded={detailsOpen} className="mx-auto mt-4 flex min-h-12 items-center rounded-full bg-primary px-6 text-sm font-semibold text-primary-foreground">Lihat profil lengkap</button>
+      <ProfileDetails profile={profile} open={detailsOpen} onOpenChange={setDetailsOpen} returnFocusRef={detailsButtonRef} />
     </div>
   );
 }

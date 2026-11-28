@@ -2,22 +2,24 @@
 
 import { useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type Ref } from "react";
 import Link from "next/link";
-import { BookOpen, MessageCircle, RotateCcw, X } from "lucide-react";
+import { BookOpen, ChevronUp, MessageCircle, RotateCcw, X } from "lucide-react";
 import { animate, motion, useMotionValue, useMotionValueEvent, useReducedMotion, useTransform, type AnimationPlaybackControls, type MotionValue, type PanInfo } from "motion/react";
 import { students } from "@/lib/dummy-data";
 import { addLikedStudent, removeLikedStudent, useLikedStudentIds } from "@/lib/browser-store";
 import { SwipeProfileContent as ProfileContent } from "@/components/swipe-profile-content";
+import { ProfileDetails } from "@/components/profile-details";
 
 type Student = (typeof students)[number];
 const BUTTON_BACKGROUND = "rgba(0, 0, 0, 0.2)";
 
-type SwipeDeckControls = { choose: (liked: boolean) => void; focus: () => void };
+type SwipeDeckControls = { choose: (liked: boolean) => void; focus: () => void; openDetails: () => void };
 
-function SwipeDeck({ student, nextStudent, onDecision, onBusyChange, progress, ref }: {
+function SwipeDeck({ student, nextStudent, onDecision, onBusyChange, onOpenDetails, progress, ref }: {
   student: Student;
   nextStudent: Student;
   onDecision: (liked: boolean, restoreFocus: boolean) => void;
   onBusyChange: (busy: boolean) => void;
+  onOpenDetails: () => void;
   progress: MotionValue<number>;
   ref: Ref<SwipeDeckControls>;
 }) {
@@ -26,6 +28,8 @@ function SwipeDeck({ student, nextStudent, onDecision, onBusyChange, progress, r
   const animationRef = useRef<AnimationPlaybackControls | null>(null);
   const busyRef = useRef(false);
   const mountedRef = useRef(true);
+  const touchStartRef = useRef<{ x: number; y: number } | null>(null);
+  const pointerStartRef = useRef<{ x: number; y: number } | null>(null);
   const reduceMotion = useReducedMotion();
   const x = useMotionValue(0);
   const rotate = useTransform(x, value => reduceMotion ? 0 : Math.max(-12, Math.min(12, value / 18)));
@@ -48,7 +52,15 @@ function SwipeDeck({ student, nextStudent, onDecision, onBusyChange, progress, r
   useImperativeHandle(ref, () => ({
     choose,
     focus: () => cardRef.current?.focus({ preventScroll: true }),
+    openDetails,
   }));
+
+  function openDetails() {
+    if (busyRef.current) return;
+    animationRef.current?.stop();
+    x.jump(0);
+    onOpenDetails();
+  }
 
   function resetCard() {
     if (busyRef.current) return;
@@ -106,7 +118,22 @@ function SwipeDeck({ student, nextStudent, onDecision, onBusyChange, progress, r
         drag={isLeaving ? false : "x"} dragMomentum={false}
         onDragStart={() => animationRef.current?.stop()}
         onDragEnd={finishDrag}
+        onPointerDown={event => { pointerStartRef.current = event.pointerType === "touch" ? null : { x: event.clientX, y: event.clientY }; }}
+        onPointerUp={event => {
+          const start = pointerStartRef.current;
+          if (start && event.clientY - start.y < -70 && Math.abs(event.clientY - start.y) > Math.abs(event.clientX - start.x) * 1.3) openDetails();
+          pointerStartRef.current = null;
+        }}
+        onPointerCancel={() => { pointerStartRef.current = null; }}
+        onTouchStart={event => { touchStartRef.current = event.touches.length === 1 ? { x: event.touches[0].clientX, y: event.touches[0].clientY } : null; }}
+        onTouchEnd={event => {
+          const start = touchStartRef.current, end = event.changedTouches[0];
+          if (start && end && end.clientY - start.y < -70 && Math.abs(end.clientY - start.y) > Math.abs(end.clientX - start.x) * 1.3) openDetails();
+          touchStartRef.current = null;
+        }}
+        onTouchCancel={() => { touchStartRef.current = null; }}
         onKeyDown={event => {
+          if (event.key === "ArrowUp") { event.preventDefault(); openDetails(); }
           if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
             event.preventDefault();
             void choose(event.key === "ArrowRight");
@@ -125,6 +152,8 @@ export function SwipeCards() {
   const [history, setHistory] = useState<{ index: number; addedLike: boolean }[]>([]);
   const { likedIds } = useLikedStudentIds();
   const [isLeaving, setIsLeaving] = useState(false);
+  const [detailsOpen, setDetailsOpen] = useState(false);
+  const detailsButtonRef = useRef<HTMLButtonElement>(null);
   const deckRef = useRef<SwipeDeckControls>(null);
   const restoreFocusRef = useRef(false);
   const reduceMotion = useReducedMotion();
@@ -169,13 +198,13 @@ export function SwipeCards() {
 
   return (
     <div className="relative isolate mx-auto flex min-h-0 w-full max-w-[480px] flex-1 flex-col overflow-hidden bg-[#12312d] lg:rounded-3xl">
-      <SwipeDeck key={student.id} ref={deckRef} student={student} nextStudent={students[(index + 1) % students.length]} onDecision={handleDecision} onBusyChange={setIsLeaving} progress={progress} />
+      <SwipeDeck key={student.id} ref={deckRef} student={student} nextStudent={students[(index + 1) % students.length]} onDecision={handleDecision} onBusyChange={setIsLeaving} onOpenDetails={() => setDetailsOpen(true)} progress={progress} />
       <div className="pointer-events-none absolute inset-x-0 top-0 z-20 h-28 bg-linear-to-b from-[#12312d]/60 to-transparent" aria-hidden="true" />
       <div className="absolute inset-x-0 top-0 z-20 flex items-center justify-between px-6 py-5 text-white">
         <Link href="/" className="text-xl font-bold tracking-tight lg:hidden">StudyMatch<span className="text-accent">.</span></Link>
         <span className="ml-auto rounded-full border border-white/20 bg-[#12312d]/30 px-3 py-1 text-xs font-medium backdrop-blur-sm">Profil demo</span>
       </div>
-      <div className="absolute inset-x-0 bottom-0 z-20 flex flex-col items-center gap-3 px-5 pb-5 [@media(max-height:650px)]:gap-2 [@media(max-height:650px)]:pb-4">
+      <div className="absolute inset-x-0 bottom-0 z-20 flex flex-col items-center gap-1 px-5 pb-2">
         <div className="flex w-full max-w-[320px] items-center justify-between gap-4">
           <button type="button" onClick={undoSwipe} disabled={isLeaving || history.length === 0} aria-label="Batalkan swipe terakhir" style={{ backgroundColor: BUTTON_BACKGROUND }} className="flex size-11 items-center justify-center rounded-full text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white disabled:cursor-not-allowed"><RotateCcw size={22} aria-hidden="true" /></button>
           <motion.button onClick={() => deckRef.current?.choose(false)} disabled={isLeaving} aria-label={`Lewati ${student.name}`} style={{ scale: reduceMotion ? 1 : passScale, opacity: passOpacity, backgroundColor: passBackground }} className="flex size-14 items-center justify-center rounded-full text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white disabled:cursor-wait"><X size={27} aria-hidden="true" /><span className="sr-only">Lewati</span></motion.button>
@@ -184,8 +213,10 @@ export function SwipeCards() {
             <Link href="/chat" aria-label="Buka chat" style={{ backgroundColor: BUTTON_BACKGROUND }} className="flex size-11 items-center justify-center rounded-full text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"><MessageCircle size={22} aria-hidden="true" /></Link>
           </motion.div>
         </div>
-        <p id="swipe-instructions" className="sr-only">Geser kanan untuk Suka, kiri untuk Lewati. Kamu juga bisa memakai tombol atau tombol panah keyboard.</p>
+        <button ref={detailsButtonRef} type="button" onClick={() => deckRef.current?.openDetails()} disabled={isLeaving} aria-haspopup="dialog" aria-expanded={detailsOpen} className="flex min-h-11 items-center gap-1.5 rounded-full px-5 text-sm font-semibold text-white/90 focus-visible:outline-2 focus-visible:outline-white disabled:opacity-50"><ChevronUp size={17} aria-hidden="true" />Lihat profil</button>
+        <p id="swipe-instructions" className="sr-only">Geser kanan untuk Suka, kiri untuk Lewati, atau ke atas untuk melihat profil lengkap. Kamu juga bisa memakai tombol atau tombol panah keyboard.</p>
       </div>
+      <ProfileDetails profile={{ ...student, school: student.university }} open={detailsOpen} onOpenChange={setDetailsOpen} returnFocusRef={detailsButtonRef} actions={<div className="flex gap-3"><button type="button" onClick={() => { setDetailsOpen(false); void deckRef.current?.choose(false); }} className="flex min-h-12 flex-1 items-center justify-center gap-2 rounded-full border border-border text-sm font-semibold"><X size={19} aria-hidden="true" />Lewati</button><button type="button" onClick={() => { setDetailsOpen(false); void deckRef.current?.choose(true); }} className="flex min-h-12 flex-1 items-center justify-center gap-2 rounded-full bg-accent px-4 text-sm font-semibold text-accent-foreground"><BookOpen size={20} aria-hidden="true" />Belajar bareng</button></div>} />
     </div>
   );
 }

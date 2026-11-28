@@ -6,6 +6,7 @@ import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { Camera, ChevronDown, Upload } from "lucide-react";
 import { ProfileChoices } from "@/components/profile-choices";
+import { ProfileStoriesEditor } from "@/components/profile-stories-editor";
 import { saveProfile, useProfile } from "@/lib/browser-store";
 import { educationLevels, hobbyOptions, purposeOptions, subjectOptions, type Profile } from "@/lib/profile-data";
 import { prepareProfilePhoto } from "@/lib/profile-photo";
@@ -18,6 +19,7 @@ function ProfileEditor({ profile }: { profile: Profile }) {
   const [error, setError] = useState("");
   const [photoError, setPhotoError] = useState("");
   const [isPhotoProcessing, setIsPhotoProcessing] = useState(false);
+  const [isStoriesProcessing, setIsStoriesProcessing] = useState(false);
   const photoInputRef = useRef<HTMLInputElement>(null);
   function update<K extends keyof Profile>(field: K, value: Profile[K]) {
     setDraft(current => ({ ...current, [field]: value }));
@@ -39,7 +41,7 @@ function ProfileEditor({ profile }: { profile: Profile }) {
   }
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (isPhotoProcessing) return;
+    if (isPhotoProcessing || isStoriesProcessing) return;
     if (!draft.name.trim()) {
       setError("Isi namamu dulu, ya.");
       return;
@@ -105,12 +107,13 @@ function ProfileEditor({ profile }: { profile: Profile }) {
         <section className="py-7"><ProfileChoices label="Hobi & minat" name="hobbies" options={hobbyOptions} selected={draft.hobbies} onChange={values => update("hobbies", values)} /></section>
         <section className="py-7"><ProfileChoices label="Yang bisa aku bantu" name="skills" options={subjectOptions} selected={draft.skills} onChange={values => update("skills", values)} /></section>
         <section className="py-7"><ProfileChoices label="Ingin belajar" name="goals" options={subjectOptions} selected={draft.goals} onChange={values => update("goals", values)} /></section>
+        <ProfileStoriesEditor stories={draft.stories} onChange={stories => update("stories", stories)} onBusyChange={setIsStoriesProcessing} />
       </div>
       <div className="sticky bottom-0 z-20 border-t border-border bg-card pt-4 pb-2">
         {error && <p role="alert" className="mb-3 text-sm text-destructive">{error}</p>}
         <div className="flex gap-3">
           <Link href="/profil" className="inline-flex min-h-12 items-center justify-center rounded-2xl border border-input px-5 text-sm font-semibold hover:bg-background">Batal</Link>
-          <button type="submit" disabled={isPhotoProcessing} className="min-h-12 flex-1 rounded-2xl bg-accent px-5 py-3 font-semibold text-accent-foreground hover:bg-accent/85 disabled:cursor-wait disabled:opacity-50">Simpan perubahan</button>
+          <button type="submit" disabled={isPhotoProcessing || isStoriesProcessing} className="min-h-12 flex-1 rounded-2xl bg-accent px-5 py-3 font-semibold text-accent-foreground hover:bg-accent/85 disabled:cursor-wait disabled:opacity-50">Simpan perubahan</button>
         </div>
         <p className="mt-3 text-center text-xs leading-relaxed text-muted-foreground">Perubahan disimpan di browser ini.</p>
       </div>

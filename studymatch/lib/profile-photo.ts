@@ -7,7 +7,7 @@ export function normalizeProfilePhoto(value: unknown): string {
     && /^data:image\/(jpeg|png|webp);base64,/.test(value) ? value : "";
 }
 
-export async function prepareProfilePhoto(file: File): Promise<string> {
+export async function prepareProfilePhoto(file: File, { maxDimension = 1200, maxLength = MAX_PHOTO_LENGTH, quality = 0.82 } = {}): Promise<string> {
   if (!PHOTO_TYPES.includes(file.type)) throw new Error("Pilih foto berformat JPG, PNG, atau WebP.");
   if (file.size > MAX_FILE_SIZE) throw new Error("Ukuran foto maksimal 10 MB. Pilih foto yang lebih kecil, ya.");
 
@@ -19,18 +19,21 @@ export async function prepareProfilePhoto(file: File): Promise<string> {
       image.onerror = () => reject(new Error("Foto tidak bisa dibaca. Coba pilih foto lain."));
       image.src = url;
     });
-    const scale = Math.min(1, 1200 / Math.max(image.naturalWidth, image.naturalHeight));
+    let scale = Math.min(1, maxDimension / Math.max(image.naturalWidth, image.naturalHeight));
     const canvas = document.createElement("canvas");
-    canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
-    canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
-    const context = canvas.getContext("2d");
-    if (!context) throw new Error("Foto belum bisa diproses di browser ini.");
-    context.fillStyle = "#ffffff";
-    context.fillRect(0, 0, canvas.width, canvas.height);
-    context.drawImage(image, 0, 0, canvas.width, canvas.height);
-    const photo = canvas.toDataURL("image/jpeg", 0.82);
-    if (!normalizeProfilePhoto(photo)) throw new Error("Foto masih terlalu besar. Coba pilih foto lain.");
-    return photo;
+    for (let attempt = 0; attempt < 6; attempt++) {
+      canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
+      canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
+      const context = canvas.getContext("2d");
+      if (!context) throw new Error("Foto belum bisa diproses di browser ini.");
+      context.fillStyle = "#ffffff";
+      context.fillRect(0, 0, canvas.width, canvas.height);
+      context.drawImage(image, 0, 0, canvas.width, canvas.height);
+      const photo = canvas.toDataURL("image/jpeg", quality);
+      if (photo.length <= maxLength && normalizeProfilePhoto(photo)) return photo;
+      scale *= 0.8;
+    }
+    throw new Error("Foto masih terlalu besar. Coba pilih foto lain.");
   } finally {
     URL.revokeObjectURL(url);
   }

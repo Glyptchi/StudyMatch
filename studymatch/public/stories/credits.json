@@ -1,0 +1,35 @@
+{
+  "note": "Stock photographs illustrate fictional profiles and experiences; they are not evidence of any depicted person\u2019s achievements.",
+  "license": "https://unsplash.com/license",
+  "retrieved": "2026-11-28",
+  "photos": [
+    {
+      "file": "robot.jpg",
+      "photo": "photo-1663057270471-8653f9a57f18",
+      "source": "https://unsplash.com/photos/a-close-up-of-a-circuit-board-ebuujxV-S7M",
+      "creator": "Salvino Fidacaro",
+      "download": "https://images.unsplash.com/photo-1663057270471-8653f9a57f18?fm=jpg&fit=max&w=1100&q=78"
+    },
+    {
+      "file": "graduation.jpg",
+      "photo": "photo-1709777858933-1b0133efc318",
+      "source": "https://unsplash.com/photos/a-woman-in-a-graduation-gown-holding-a-diploma-ZS0Zeej3spE",
+      "creator": "Bayu Nugroho",
+      "download": "https://images.unsplash.com/photo-1709777858933-1b0133efc318?fm=jpg&fit=max&w=1100&q=78"
+    },
+    {
+      "file": "style.jpg",
+      "photo": "photo-1578854955076-970394ef2512",
+      "source": "https://unsplash.com/photos/man-wearing-orange-jacket-and-white-hat-sitting-on-pavement-QW9FrzPj70U",
+      "creator": "Mike Von",
+      "download": "https://images.unsplash.com/photo-1578854955076-970394ef2512?fm=jpg&fit=max&w=1100&q=78"
+    },
+    {
+      "file": "team.jpg",
+      "photo": "photo-1522071820081-009f0129c71c",
+      "source": "https://images.unsplash.com/photo-1522071820081-009f0129c71c",
+      "creator": "Unsplash",
+      "download": "https://images.unsplash.com/photo-1522071820081-009f0129c71c?fm=jpg&fit=max&w=1100&q=78"
+    }
+  ]
+}

@@ -5,6 +5,18 @@ export const purposeOptions = [
   "Lomba & kompetisi", "Belajar akademik", "Persiapan ujian", "Projek kolaborasi",
   "Partner belajar", "Networking", "Persiapan karier", "Berbagi ilmu", "Skripsi & riset",
 ];
+export const storyCategories = ["Prestasi", "Pengalaman", "Sertifikat", "Karya & minat"] as const;
+export const MAX_PROFILE_STORIES = 6;
+export const MAX_STORY_PHOTO_LENGTH = 160_000;
+
+export type ProfileStory = {
+  id: string;
+  photo: string;
+  title: string;
+  caption: string;
+  category: (typeof storyCategories)[number];
+  sourceUrl?: string;
+};
 
 export type Profile = {
   name: string;
@@ -18,10 +30,11 @@ export type Profile = {
   hobbies: string[];
   skills: string[];
   goals: string[];
+  stories: ProfileStory[];
 };
 
 export const emptyProfile: Profile = {
-  name: "", photo: "", birthDate: "", bio: "", education: "", school: "", major: "", purposes: [], hobbies: [], skills: [], goals: [],
+  name: "", photo: "", birthDate: "", bio: "", education: "", school: "", major: "", purposes: [], hobbies: [], skills: [], goals: [], stories: [],
 };
 
 export function getAge(birthDate: string, today: string) {

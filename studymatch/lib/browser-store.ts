@@ -2,7 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import { students } from "@/lib/dummy-data";
-import { educationLevels, emptyProfile, hobbyOptions, purposeOptions, subjectOptions, type Profile } from "@/lib/profile-data";
+import { educationLevels, emptyProfile, hobbyOptions, MAX_PROFILE_STORIES, MAX_STORY_PHOTO_LENGTH, purposeOptions, storyCategories, subjectOptions, type Profile, type ProfileStory } from "@/lib/profile-data";
 import { normalizeProfilePhoto } from "@/lib/profile-photo";
 
 const PROFILE_KEY = "studymatch.profile.v1";
@@ -82,6 +82,20 @@ function choices(value: unknown, options: string[]) {
   return Array.isArray(value) ? [...new Set(value.filter((item): item is string => typeof item === "string" && options.includes(item)))] : [];
 }
 
+function parseStories(value: unknown): ProfileStory[] {
+  if (!Array.isArray(value)) return [];
+  const ids = new Set<string>();
+  return value.flatMap((entry, index): ProfileStory[] => {
+    if (!entry || typeof entry !== "object") return [];
+    const photo = normalizeProfilePhoto(entry.photo);
+    if (!photo || photo.length > MAX_STORY_PHOTO_LENGTH) return [];
+    const id = text(entry.id, 80) || `story-${index}`;
+    if (ids.has(id)) return [];
+    ids.add(id);
+    return [{ id, photo, title: text(entry.title, 80) || "Cerita baru", caption: text(entry.caption, 240), category: storyCategories.includes(entry.category) ? entry.category : "Pengalaman" }];
+  }).slice(0, MAX_PROFILE_STORIES);
+}
+
 function parseProfile(value: string | null, legacyName: string | null): Profile {
   let data: Record<string, unknown> = {};
   try {
@@ -101,6 +115,7 @@ function parseProfile(value: string | null, legacyName: string | null): Profile 
     hobbies: choices(data.hobbies, hobbyOptions),
     skills: choices(data.skills, subjectOptions),
     goals: choices(data.goals, subjectOptions),
+    stories: parseStories(data.stories),
   };
 }
 

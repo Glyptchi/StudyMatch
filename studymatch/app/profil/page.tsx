@@ -6,6 +6,7 @@ import Image from "next/image";
 import { GraduationCap, Pencil, UserRound } from "lucide-react";
 import { getInitials, useProfile } from "@/lib/browser-store";
 import { getAge } from "@/lib/profile-data";
+import { ProfileGallery } from "@/components/profile-gallery";
 
 function ProfileInterests({ title, items, emptyText, section }: { title: string; items: string[]; emptyText: string; section: string }) {
   return (
@@ -69,6 +70,7 @@ export default function ProfilPage() {
             <ProfileInterests title="Hobi & minat" items={profile.hobbies} emptyText="Tambahkan hal yang kamu suka" section="hobbies" />
             <ProfileInterests title="Yang bisa aku bantu" items={profile.skills} emptyText="Tambahkan kemampuanmu" section="skills" />
             <ProfileInterests title="Ingin belajar" items={profile.goals} emptyText="Tambahkan minat belajarmu" section="goals" />
+            <section className="py-6"><div className="mb-5 flex items-center justify-between gap-3"><h3 className="text-lg font-semibold">Cerita & pencapaian</h3><Link href="/profil/edit#stories" className="inline-flex min-h-11 items-center text-sm font-semibold text-primary underline underline-offset-4">Kelola foto</Link></div><ProfileGallery stories={profile.stories} /></section>
           </div>
         </div>
       )}
