@@ -1,86 +1,63 @@
 "use client";
 
-import { useRef, useState, type ChangeEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import Image from "next/image";
-import { ImagePlus, Trash2 } from "lucide-react";
-import { MAX_PROFILE_STORIES, MAX_STORY_PHOTO_LENGTH, storyCategories, type ProfileStory } from "@/lib/profile-data";
-import { prepareProfilePhoto } from "@/lib/profile-photo";
+import { Dialog } from "@base-ui/react/dialog";
+import { Pencil, Plus, Trash2, X } from "lucide-react";
+import { MAX_PROFILE_STORIES, storyCategories, type ProfileStory } from "@/lib/profile-data";
+import { removeProfileStory, updateProfileStory } from "@/lib/browser-store";
+import { ProfileMediaPicker } from "@/components/profile-media-picker";
 
-export function ProfileStoriesEditor({ stories, onChange, onBusyChange }: {
-  stories: ProfileStory[];
-  onChange: (stories: ProfileStory[]) => void;
-  onBusyChange: (busy: boolean) => void;
-}) {
-  const inputRef = useRef<HTMLInputElement>(null);
-  const [busy, setBusy] = useState(false);
+function StoryEditor({ story, close }: { story: ProfileStory; close: () => void }) {
+  const [draft, setDraft] = useState({ title: story.title, category: story.category, caption: story.caption });
   const [error, setError] = useState("");
-
-  async function upload(event: ChangeEvent<HTMLInputElement>) {
-    const files = Array.from(event.target.files ?? []);
-    event.target.value = "";
-    if (!files.length) return;
-    const remaining = MAX_PROFILE_STORIES - stories.length;
-    const errors: string[] = files.length > remaining ? [`Maksimal ${MAX_PROFILE_STORIES} foto. Hanya ${remaining} foto pertama yang ditambahkan.`] : [];
-    setError("");
-    setBusy(true);
-    onBusyChange(true);
-    const added: ProfileStory[] = [];
-    try {
-      for (const file of files.slice(0, remaining)) {
-        try {
-          const photo = await prepareProfilePhoto(file, { maxDimension: 960, maxLength: MAX_STORY_PHOTO_LENGTH, quality: 0.74 });
-          added.push({ id: globalThis.crypto?.randomUUID?.() ?? `story-${Date.now()}-${Math.random().toString(36).slice(2)}`, photo, title: file.name.replace(/\.[^.]+$/, "").replace(/[_-]/g, " ").slice(0, 80) || "Cerita baru", category: "Pengalaman", caption: "" });
-        } catch (error) {
-          errors.push(`${file.name}: ${error instanceof Error ? error.message : "Foto belum bisa diproses."}`);
-        }
-      }
-      if (added.length) onChange([...stories, ...added]);
-      setError(errors.join(" "));
-    } finally {
-      setBusy(false);
-      onBusyChange(false);
-    }
+  function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    event.stopPropagation();
+    if (!draft.title.trim()) { setError("Tambahkan judul ceritamu, ya."); return; }
+    if (!updateProfileStory(story.id, draft)) { setError("Cerita belum bisa disimpan. Coba lagi, ya."); return; }
+    close();
   }
-
-  function update(id: string, patch: Partial<ProfileStory>) {
-    onChange(stories.map(story => story.id === id ? { ...story, ...patch } : story));
-  }
-
   return (
-    <section id="stories" className="space-y-5 py-7">
-      <div>
-        <h2 className="text-lg font-semibold">Cerita & pencapaian</h2>
-        <p className="mt-2 text-sm leading-relaxed text-muted-foreground">Bagikan pengalaman lomba, sertifikat, karya, atau minat pribadimu. Tambahkan judul dan cerita singkat supaya orang lain tahu konteksnya.</p>
+    <form onSubmit={submit} noValidate className="space-y-4">
+      <div className="flex items-center justify-between gap-3"><Dialog.Title className="text-xl font-bold">Edit cerita</Dialog.Title><Dialog.Close type="button" aria-label="Tutup edit cerita" className="flex size-11 items-center justify-center rounded-full bg-muted"><X size={20} aria-hidden="true" /></Dialog.Close></div>
+      <Dialog.Description className="text-sm text-muted-foreground">Tambahkan konteks pada pengalaman atau pencapaianmu.</Dialog.Description>
+      <div className="relative h-40 overflow-hidden rounded-2xl bg-muted"><Image src={story.photo} alt={story.title} fill sizes="400px" unoptimized className="object-contain" /></div>
+      <label className="block text-sm font-semibold">Judul<input id="story-title" value={draft.title} maxLength={80} onChange={event => { setDraft(current => ({ ...current, title: event.target.value })); setError(""); }} className="mt-2 min-h-12 w-full rounded-xl border border-input px-3 py-3 text-base font-normal outline-none focus:border-primary" /></label>
+      <label className="block text-sm font-semibold">Kategori<select id="story-category" value={draft.category} onChange={event => setDraft(current => ({ ...current, category: event.target.value as ProfileStory["category"] }))} className="mt-2 min-h-12 w-full rounded-xl border border-input bg-card px-3 py-3 text-base font-normal outline-none focus:border-primary">{storyCategories.map(category => <option key={category}>{category}</option>)}</select></label>
+      <label className="block text-sm font-semibold">Cerita singkat<textarea id="story-caption" value={draft.caption} maxLength={240} rows={3} onChange={event => setDraft(current => ({ ...current, caption: event.target.value }))} className="mt-2 w-full resize-y rounded-xl border border-input px-3 py-3 text-base font-normal outline-none focus:border-primary" /></label>
+      {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+      <div className="flex items-center justify-between gap-3"><button type="button" onClick={() => { if (removeProfileStory(story.id)) close(); else setError("Foto belum bisa dihapus. Coba lagi, ya."); }} className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-destructive"><Trash2 size={17} aria-hidden="true" />Hapus foto</button><button type="submit" className="min-h-12 rounded-full bg-accent px-5 py-3 text-sm font-semibold text-accent-foreground">Simpan cerita</button></div>
+    </form>
+  );
+}
+
+export function ProfileStoriesEditor({ stories }: { stories: ProfileStory[] }) {
+  const [uploadOpen, setUploadOpen] = useState(false);
+  const [editor, setEditor] = useState<{ story: ProfileStory; open: boolean } | null>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  function closeEditor() { setEditor(current => current ? { ...current, open: false } : null); }
+  return (
+    <section id="stories" className="space-y-4 py-7">
+      <div className="flex items-center justify-between gap-3"><h2 className="text-lg font-semibold">Cerita & pencapaian</h2><span className="shrink-0 text-sm text-muted-foreground">{stories.length} / {MAX_PROFILE_STORIES} foto</span></div>
+      <p className="text-sm leading-relaxed text-muted-foreground">Lomba, sertifikat, karya, atau pengalamanmu. Ketuk foto untuk mengubah judul dan keterangannya.</p>
+      <div data-story-slots className="grid grid-cols-3 gap-2">
+        {Array.from({ length: MAX_PROFILE_STORIES }, (_, index) => {
+          const story = stories[index];
+          return <button key={index} type="button" aria-label={story ? `Edit foto cerita ${index + 1}` : `Tambah foto cerita ${index + 1}`} onClick={event => { triggerRef.current = event.currentTarget; if (story) setEditor({ story, open: true }); else setUploadOpen(true); }} className={`relative aspect-[3/4] min-w-0 overflow-hidden rounded-2xl border-2 bg-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${story ? "border-transparent" : "border-dashed border-border hover:border-primary"}`}>
+            {story && <Image src={story.photo} alt={story.title} fill sizes="(min-width: 768px) 210px, 30vw" unoptimized className="object-cover" />}
+            <span className="absolute right-2 bottom-2 flex size-7 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-sm">{story ? <Pencil size={15} aria-hidden="true" /> : <Plus size={20} aria-hidden="true" />}</span>
+          </button>;
+        })}
       </div>
-      <input ref={inputRef} id="story-photos" type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={upload} disabled={busy || stories.length >= MAX_PROFILE_STORIES} aria-label="Pilih foto cerita dan pencapaian" className="sr-only" tabIndex={-1} />
-      <div className="flex items-center justify-between gap-3">
-        <button type="button" onClick={() => inputRef.current?.click()} disabled={busy || stories.length >= MAX_PROFILE_STORIES} className="inline-flex min-h-11 items-center gap-2 rounded-2xl bg-secondary px-4 py-3 text-sm font-semibold text-secondary-foreground hover:bg-secondary/70 disabled:opacity-50"><ImagePlus size={18} aria-hidden="true" />{busy ? "Menyiapkan foto…" : "Tambah foto"}</button>
-        <span className="shrink-0 text-sm text-muted-foreground">{stories.length} / {MAX_PROFILE_STORIES} foto</span>
-      </div>
-      <p className="text-sm text-muted-foreground">Bisa pilih beberapa foto sekaligus. JPG, PNG, atau WebP, maksimal 10 MB per foto.</p>
-      {busy && <p role="status" className="text-sm text-primary">Memproses foto untuk galerimu…</p>}
-      {error && <p role="alert" className="text-sm leading-relaxed text-destructive">{error}</p>}
-      <div className="space-y-6">
-        {stories.map((story, index) => (
-          <fieldset key={story.id} disabled={busy} className="min-w-0 space-y-3 border-t border-border pt-5">
-            <legend className="sr-only">Cerita {index + 1}</legend>
-            <div className="flex items-start gap-4">
-              <div className="relative size-24 shrink-0 overflow-hidden rounded-2xl bg-muted"><Image src={story.photo} alt={`Foto cerita ${index + 1}`} fill sizes="96px" unoptimized className="object-cover" /></div>
-              <div className="min-w-0 flex-1">
-                <label htmlFor={`story-title-${story.id}`} className="mb-2 block text-sm font-semibold">Judul foto {index + 1}</label>
-                <input id={`story-title-${story.id}`} value={story.title} maxLength={80} onChange={event => update(story.id, { title: event.target.value })} placeholder="Contoh: Pengalaman KRTI" className="min-h-12 w-full min-w-0 rounded-xl border border-input px-3 py-3 text-base outline-none focus:border-primary" />
-              </div>
-            </div>
-            <label className="block text-sm font-semibold">Kategori
-              <select value={story.category} onChange={event => update(story.id, { category: event.target.value as ProfileStory["category"] })} className="mt-2 min-h-12 w-full rounded-xl border border-input bg-card px-3 py-3 text-base font-normal outline-none focus:border-primary">{storyCategories.map(category => <option key={category}>{category}</option>)}</select>
-            </label>
-            <label className="block text-sm font-semibold">Ceritakan sedikit <span className="font-normal text-muted-foreground">(opsional)</span>
-              <textarea value={story.caption} maxLength={240} rows={3} onChange={event => update(story.id, { caption: event.target.value })} placeholder="Apa pengalaman atau kontribusimu di sini?" className="mt-2 min-h-24 w-full resize-y rounded-xl border border-input px-3 py-3 text-base font-normal outline-none focus:border-primary" />
-            </label>
-            <button type="button" onClick={() => onChange(stories.filter(item => item.id !== story.id))} aria-label={`Hapus foto cerita ${index + 1}`} className="inline-flex min-h-11 items-center gap-2 text-sm font-semibold text-muted-foreground hover:text-destructive"><Trash2 size={16} aria-hidden="true" />Hapus foto</button>
-          </fieldset>
-        ))}
-      </div>
+      <p className="text-sm text-muted-foreground">Slot ini khusus cerita dan pengalaman. Foto utama Swipe dikelola terpisah.</p>
+      <ProfileMediaPicker open={uploadOpen} onOpenChange={setUploadOpen} initialKind="stories" storyCount={stories.length} returnFocusRef={triggerRef} />
+      <Dialog.Root open={editor?.open ?? false} onOpenChange={open => setEditor(current => current ? { ...current, open } : null)} onOpenChangeComplete={open => { if (!open) setEditor(null); }}>
+        <Dialog.Portal>
+          <Dialog.Backdrop className="fixed inset-0 z-[70] bg-black/45 backdrop-blur-sm transition-opacity duration-200 data-starting-style:opacity-0 data-ending-style:opacity-0 motion-reduce:transition-none" />
+          <Dialog.Popup finalFocus={triggerRef} className="fixed top-1/2 left-1/2 z-[80] max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] max-w-md -translate-x-1/2 -translate-y-1/2 overflow-y-auto overscroll-contain rounded-3xl bg-card p-5 shadow-xl outline-none transition-opacity duration-200 data-starting-style:opacity-0 data-ending-style:opacity-0 motion-reduce:transition-none">{editor && <StoryEditor key={editor.story.id} story={editor.story} close={closeEditor} />}</Dialog.Popup>
+        </Dialog.Portal>
+      </Dialog.Root>
     </section>
   );
 }

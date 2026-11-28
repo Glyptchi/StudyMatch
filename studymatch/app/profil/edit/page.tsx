@@ -5,6 +5,9 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ChevronDown } from "lucide-react";
 import { ProfileChoices } from "@/components/profile-choices";
+import { ProfileStoriesEditor } from "@/components/profile-stories-editor";
+import { ProfileMainPhotoEditor } from "@/components/profile-main-photo-editor";
+import { ProfilePreview } from "@/components/profile-preview";
 import { saveProfile, useProfile } from "@/lib/browser-store";
 import { educationLevels, hobbyOptions, purposeOptions, subjectOptions, type Profile } from "@/lib/profile-data";
 
@@ -19,6 +22,12 @@ function ProfileEditor({ profile }: { profile: Profile }) {
     major: profile.major, purposes: profile.purposes, hobbies: profile.hobbies, skills: profile.skills, goals: profile.goals,
   }));
   const [error, setError] = useState("");
+  const [tab, setTab] = useState<"edit" | "preview">(() => typeof window !== "undefined" && window.location.hash === "#preview" ? "preview" : "edit");
+  function changeTab(next: "edit" | "preview", section: string = next) {
+    setTab(next);
+    window.history.replaceState(window.history.state, "", `#${section}`);
+    if (section !== next) requestAnimationFrame(() => document.getElementById(section)?.scrollIntoView({ block: "start" }));
+  }
   function update<K extends keyof ProfileFields>(field: K, value: ProfileFields[K]) {
     setDraft(current => ({ ...current, [field]: value }));
     setError("");
@@ -26,6 +35,7 @@ function ProfileEditor({ profile }: { profile: Profile }) {
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!draft.name.trim()) {
+      changeTab("edit");
       setError("Isi namamu dulu, ya.");
       return;
     }
@@ -37,9 +47,16 @@ function ProfileEditor({ profile }: { profile: Profile }) {
   }
 
   return (
-    <form onSubmit={submit} className="relative" aria-labelledby="edit-profile-title">
-      <div className="divide-y divide-border">
-        <section className="space-y-5 pb-7">
+    <>
+      <div role="tablist" aria-label="Tampilan edit profil" className="mb-6 grid grid-cols-2 border-b border-border">
+        <button id="profile-tab-edit" type="button" role="tab" aria-selected={tab === "edit"} aria-controls="profile-edit-panel" onClick={() => changeTab("edit")} className={`min-h-12 border-b-2 text-base font-semibold ${tab === "edit" ? "border-primary text-primary" : "border-transparent text-muted-foreground"}`}>Edit</button>
+        <button id="profile-tab-preview" type="button" role="tab" aria-selected={tab === "preview"} aria-controls="profile-preview-panel" onClick={() => changeTab("preview")} className={`min-h-12 border-b-2 text-base font-semibold ${tab === "preview" ? "border-primary text-primary" : "border-transparent text-muted-foreground"}`}>Pratinjau</button>
+      </div>
+      <form id="edit-profile-form" onSubmit={submit} noValidate className="relative" aria-labelledby="edit-profile-title">
+      <div id="profile-edit-panel" role="tabpanel" aria-labelledby="profile-tab-edit" hidden={tab !== "edit"} className="divide-y divide-border">
+        <ProfileMainPhotoEditor photo={profile.photo} storyCount={profile.stories.length} />
+        <ProfileStoriesEditor stories={profile.stories} />
+        <section className="space-y-5 py-7">
           <div>
             <label htmlFor="name" className="mb-2 block text-sm font-semibold">Nama panggilan</label>
             <input id="name" name="name" value={draft.name} onChange={event => update("name", event.target.value)} required maxLength={60} autoComplete="given-name" placeholder="Kamu ingin dipanggil siapa?" className={inputClass} />
@@ -72,15 +89,16 @@ function ProfileEditor({ profile }: { profile: Profile }) {
         <section className="py-7"><ProfileChoices label="Yang bisa aku bantu" name="skills" options={subjectOptions} selected={draft.skills} onChange={values => update("skills", values)} /></section>
         <section className="py-7"><ProfileChoices label="Ingin belajar" name="goals" options={subjectOptions} selected={draft.goals} onChange={values => update("goals", values)} /></section>
       </div>
-      <div className="sticky bottom-0 z-20 border-t border-border bg-card pt-4 pb-2">
+      <div id="profile-preview-panel" role="tabpanel" aria-labelledby="profile-tab-preview" hidden={tab !== "preview"} className="pb-7"><ProfilePreview profile={{ ...profile, ...draft }} onEditPhoto={() => changeTab("edit", "photo")} /></div>
+      <div className="border-t border-border bg-card pt-4 pb-2">
         {error && <p role="alert" className="mb-3 text-sm text-destructive">{error}</p>}
         <div className="flex gap-3">
           <Link href="/profil" className="inline-flex min-h-12 items-center justify-center rounded-2xl border border-input px-5 text-sm font-semibold hover:bg-background">Batal</Link>
           <button type="submit" className="min-h-12 flex-1 rounded-2xl bg-accent px-5 py-3 font-semibold text-accent-foreground hover:bg-accent/85">Simpan perubahan</button>
         </div>
-        <p className="mt-3 text-center text-xs leading-relaxed text-muted-foreground">Perubahan disimpan di browser ini.</p>
       </div>
     </form>
+    </>
   );
 }
 
@@ -88,10 +106,9 @@ export default function EditProfilPage() {
   const { profile, isReady } = useProfile();
   return (
     <div className="mx-auto max-w-2xl">
-      <div className="mb-8">
+      <div className="mb-4 flex items-center justify-between gap-3">
         <h1 id="edit-profile-title" className="text-2xl font-bold tracking-tight lg:text-3xl">Edit profil</h1>
-        <p className="mt-2 text-base leading-relaxed text-muted-foreground">Ubah data diri, pendidikan, dan minat belajarmu.</p>
-        <Link href="/profil/media" className="mt-3 inline-flex min-h-11 items-center text-sm font-semibold text-primary underline underline-offset-4">Kelola foto dan cerita</Link>
+        <button type="submit" form="edit-profile-form" disabled={!isReady} className="min-h-11 px-3 text-sm font-semibold text-primary">Selesai</button>
       </div>
       {isReady ? <ProfileEditor profile={profile} /> : <p role="status" className="py-12 text-center text-muted-foreground">Memuat profil…</p>}
     </div>

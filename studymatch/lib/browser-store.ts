@@ -136,9 +136,30 @@ export function saveProfile(profile: Profile) {
   return write(PROFILE_KEY, JSON.stringify(normalized));
 }
 
-export function saveProfileMedia(media: Pick<Profile, "photo" | "stories">) {
+export function saveProfileMedia(media: Partial<Pick<Profile, "photo" | "stories">>) {
   const current = parseProfile(read(PROFILE_KEY), read(PROFILE_NAME_KEY));
-  return write(PROFILE_KEY, JSON.stringify({ ...current, photo: normalizeProfilePhoto(media.photo), stories: parseStories(media.stories) }));
+  return write(PROFILE_KEY, JSON.stringify({ ...current,
+    photo: "photo" in media ? normalizeProfilePhoto(media.photo) : current.photo,
+    stories: "stories" in media ? parseStories(media.stories) : current.stories,
+  }));
+}
+
+export function appendProfileStories(stories: ProfileStory[]) {
+  const current = parseProfile(read(PROFILE_KEY), read(PROFILE_NAME_KEY));
+  const added = parseStories(stories);
+  if (!added.length || current.stories.length + added.length > MAX_PROFILE_STORIES) return false;
+  return saveProfileMedia({ stories: [...current.stories, ...added] });
+}
+
+export function updateProfileStory(id: string, patch: Pick<ProfileStory, "title" | "caption" | "category">) {
+  const current = parseProfile(read(PROFILE_KEY), read(PROFILE_NAME_KEY));
+  if (!current.stories.some(story => story.id === id)) return false;
+  return saveProfileMedia({ stories: current.stories.map(story => story.id === id ? { ...story, ...patch } : story) });
+}
+
+export function removeProfileStory(id: string) {
+  const current = parseProfile(read(PROFILE_KEY), read(PROFILE_NAME_KEY));
+  return saveProfileMedia({ stories: current.stories.filter(story => story.id !== id) });
 }
 
 export function saveProfileName(name: string) {
