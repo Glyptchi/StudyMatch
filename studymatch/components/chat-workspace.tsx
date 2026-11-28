@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { Clock3, LockKeyhole, MessageCircle, Send } from "lucide-react";
+import { ArrowLeft, Clock3, LockKeyhole, MessageCircle, Send } from "lucide-react";
 import { students } from "@/lib/dummy-data";
 import { MAX_CHAT_MESSAGE_LENGTH, sendChatMessage, simulateIncomingReply, useConversations, type Conversation } from "@/lib/chat-store";
 
@@ -57,7 +57,7 @@ export function ChatWorkspace({ initialId }: { initialId: string | null }) {
         setError(""); setSelection({ id: person.id, open: true });
       }} aria-controls="chat-thread" aria-label={`${person.name}${entry.status === "pending" ? entry.direction === "outgoing" ? ", menunggu balasan" : ", pesan pertama" : ""}`}
         ref={button => { if (button) listButtonsRef.current.set(person.id, button); else listButtonsRef.current.delete(person.id); }}
-        className={`mb-1 flex min-h-20 w-full items-center gap-3 rounded-2xl p-3 text-left transition-colors hover:bg-accent/10 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent ${selection.id === person.id ? "lg:bg-accent/15" : ""}`}>
+        className={`flex min-h-20 w-full items-center gap-3 border-b border-border/50 px-5 py-3 text-left transition-colors hover:bg-accent/10 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent ${selection.id === person.id ? "lg:bg-accent/15" : ""}`}>
         <span className="relative size-12 shrink-0 overflow-hidden rounded-full bg-accent/15"><Image src={person.photo} alt="" fill sizes="48px" className="object-cover object-[50%_20%]" /></span>
         <span className="min-w-0 flex-1"><span className="flex items-center gap-2"><span className="truncate text-base font-semibold">{person.name}</span>{entry.status === "pending" && <span className="ml-auto shrink-0 rounded-full bg-accent/20 px-2 py-1 text-xs font-semibold text-foreground">{entry.direction === "outgoing" ? "Menunggu" : "Baru"}</span>}</span><span className="mt-1 block truncate text-sm text-muted-foreground">{lastMessage ? `${lastMessage.mine ? "Kamu: " : ""}${lastMessage.text}` : "Mulai percakapan"}</span></span>
       </button>
@@ -66,20 +66,20 @@ export function ChatWorkspace({ initialId }: { initialId: string | null }) {
 
   return (
     <>
-      <div className={`mb-4 shrink-0 ${selection.open ? "hidden lg:block" : ""}`}><h1 className="text-2xl font-bold tracking-tight">Chat</h1></div>
-      {!isReady ? <p role="status" className="py-12 text-center text-muted-foreground">Memuat obrolan…</p> : <section aria-label="Percakapan belajar" className="flex min-h-0 flex-1 overflow-hidden rounded-3xl border border-border bg-card">
-        <aside aria-label="Daftar percakapan" className={`min-h-0 min-w-0 flex-1 flex-col overflow-hidden p-2 lg:flex lg:w-72 lg:flex-none lg:border-r lg:border-border xl:w-80 ${selection.open ? "hidden" : "flex motion-safe:animate-[page-fade-in_180ms_ease-out]"}`}>
+      {!isReady ? <p role="status" className="py-12 text-center text-muted-foreground">Memuat obrolan…</p> : <section aria-label="Percakapan belajar" className="flex min-h-0 flex-1 overflow-hidden bg-card">
+        <aside aria-label="Daftar percakapan" className={`min-h-0 min-w-0 flex-1 flex-col overflow-hidden lg:flex lg:w-72 lg:flex-none lg:border-r lg:border-border xl:w-80 ${selection.open ? "hidden" : "flex motion-safe:animate-[page-fade-in_180ms_ease-out]"}`}>
+          <header className="flex min-h-16 shrink-0 items-center border-b border-border px-5 py-3 lg:min-h-18"><h1 className="text-2xl font-bold tracking-tight">Chat</h1></header>
           <div ref={listRef} tabIndex={-1} className="min-h-0 flex-1 overflow-y-auto overscroll-contain outline-none">
-            {pending.length > 0 && <><h2 className="flex items-center gap-2 px-3 pt-3 pb-2 text-sm font-semibold"><MessageCircle size={16} className="text-accent" aria-hidden="true" />Pesan pertama <span className="rounded-full bg-accent/20 px-2 py-0.5 text-xs">{pending.length}</span></h2>{pending.map(renderConversation)}</>}
-            <h2 className="px-3 pt-4 pb-2 text-sm font-semibold">Obrolan</h2>
-            {active.length ? active.map(renderConversation) : <p className="px-3 py-4 text-sm text-muted-foreground">Belum ada obrolan.</p>}
+            {pending.length > 0 && <><h2 className="flex items-center gap-2 px-5 pt-4 pb-2 text-sm font-semibold"><MessageCircle size={16} className="text-accent" aria-hidden="true" />Pesan pertama <span className="rounded-full bg-accent/20 px-2 py-0.5 text-xs">{pending.length}</span></h2>{pending.map(renderConversation)}</>}
+            <h2 className="px-5 pt-4 pb-2 text-sm font-semibold">Obrolan</h2>
+            {active.length ? active.map(renderConversation) : <p className="px-5 py-4 text-sm text-muted-foreground">Belum ada obrolan.</p>}
           </div>
         </aside>
         <div id="chat-thread" ref={threadRef} role="region" aria-label={`Percakapan dengan ${student.name}`} tabIndex={-1} className={`min-h-0 min-w-0 flex-1 flex-col outline-none lg:flex ${selection.open ? "flex motion-safe:animate-[page-fade-in_180ms_ease-out]" : "hidden"}`}>
-          <div className="flex shrink-0 items-center gap-2 border-b border-border p-3 lg:gap-3 lg:p-4">
-            <button type="button" onClick={() => { returnFocusRef.current = student.id; setSelection(current => ({ ...current, open: false })); setError(""); }} className="min-h-11 shrink-0 rounded-xl px-2 text-sm font-semibold text-foreground hover:bg-accent/10 lg:hidden">Kembali</button>
+          <div className="flex min-h-16 shrink-0 items-center gap-2 border-b border-border px-3 py-2 lg:min-h-18 lg:gap-3 lg:px-5 lg:py-3">
+            <button type="button" onClick={() => { returnFocusRef.current = student.id; setSelection(current => ({ ...current, open: false })); setError(""); }} aria-label="Kembali ke daftar chat" className="flex size-11 shrink-0 items-center justify-center rounded-full text-foreground hover:bg-accent/10 lg:hidden"><ArrowLeft size={22} aria-hidden="true" /><span className="sr-only">Kembali</span></button>
             <div className="relative size-10 shrink-0 overflow-hidden rounded-full bg-accent/15 lg:size-11"><Image src={student.photo} alt="" fill sizes="44px" className="object-cover object-[50%_20%]" /></div>
-            <div className="min-w-0 flex-1"><h2 className="truncate font-semibold">{student.name}</h2><p className="mt-0.5 text-sm text-muted-foreground">{conversation?.status === "active" ? "Terhubung" : conversation?.status === "pending" ? conversation.direction === "outgoing" ? "Menunggu balasan" : "Pesan pembuka" : conversation?.status === "declined" ? "Percakapan ditutup" : "Belum ada percakapan"}</p></div>
+            <div className="min-w-0 flex-1"><h1 className="truncate font-semibold lg:hidden">{student.name}</h1><h2 className="hidden truncate font-semibold lg:block">{student.name}</h2><p className="mt-0.5 text-sm text-muted-foreground">{conversation?.status === "active" ? "Terhubung" : conversation?.status === "pending" ? conversation.direction === "outgoing" ? "Menunggu balasan" : "Pesan pembuka" : conversation?.status === "declined" ? "Percakapan ditutup" : "Belum ada percakapan"}</p></div>
           </div>
           <div ref={logRef} role="log" aria-label={`Pesan dengan ${student.name}`} aria-live="polite" tabIndex={0} className="flex min-h-0 flex-1 flex-col gap-3 overflow-x-hidden overflow-y-auto overscroll-contain p-4 lg:p-6">
             {messages?.map(message => <p key={message.id} className={`relative max-w-[85%] shrink-0 rounded-2xl px-4 py-3 text-base leading-relaxed whitespace-pre-wrap wrap-anywhere lg:max-w-[75%] ${message.mine ? "self-end bg-accent text-accent-foreground" : "self-start bg-background text-foreground"}`}><span className="sr-only">{message.mine ? "Kamu: " : `${student.name}: `}</span>{message.text}</p>)}

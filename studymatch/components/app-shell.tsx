@@ -28,7 +28,8 @@ export function AppShell({ children }: { children: ReactNode }) {
   }
 
   const isAuth = pathname === "/login" || pathname === "/register";
-  const isFixedPage = pathname === "/swipe" || pathname === "/chat";
+  const isChatPage = pathname === "/chat";
+  const isFixedPage = pathname === "/swipe" || isChatPage;
 
   if (isAuth) {
     return (
@@ -45,7 +46,7 @@ export function AppShell({ children }: { children: ReactNode }) {
 
   return (
     <div className="relative flex h-dvh min-w-0 flex-col overflow-hidden bg-card">
-      <header className={`shrink-0 items-center justify-between border-b border-border px-6 py-5 lg:px-8 ${pathname === "/swipe" ? "hidden lg:flex" : "flex"}`}>
+      <header className={`shrink-0 items-center justify-between border-b border-border px-6 py-5 lg:px-8 ${isFixedPage ? "hidden lg:flex" : "flex"}`}>
         <Link href="/" className="text-xl font-bold tracking-tight text-primary">StudyMatch<span className="text-accent">.</span></Link>
         <Link href="/profil" aria-label="Buka profil kamu" className="flex items-center gap-3">
           <span className="hidden max-w-48 truncate text-sm font-medium text-foreground/80 lg:inline">{name ?? "Profil kamu"}</span>
@@ -55,8 +56,8 @@ export function AppShell({ children }: { children: ReactNode }) {
       <div className="flex min-h-0 flex-1 flex-col lg:flex-row">
         <AppNavigation />
         <PageTransition route={pathname}>
-          <main className={`relative z-0 min-h-0 min-w-0 flex-1 overscroll-contain lg:px-8 lg:py-7 ${pathname === "/swipe" ? "p-0" : "px-5 py-5"} ${pathname.startsWith("/profil") ? "lg:bg-card" : "lg:bg-background"} ${isFixedPage ? "flex flex-col overflow-hidden" : "overflow-x-hidden overflow-y-auto"}`}>
-            <div className={`mx-auto w-full max-w-6xl ${isFixedPage ? "flex min-h-0 flex-1 flex-col" : ""}`}>{children}</div>
+          <main className={`relative z-0 min-h-0 min-w-0 flex-1 overscroll-contain ${isChatPage ? "bg-card p-0" : `lg:px-8 lg:py-7 ${pathname === "/swipe" ? "p-0" : "px-5 py-5"} ${pathname.startsWith("/profil") ? "lg:bg-card" : "lg:bg-background"}`} ${isFixedPage ? "flex flex-col overflow-hidden" : "overflow-x-hidden overflow-y-auto"}`}>
+            <div className={`${isChatPage ? "w-full" : "mx-auto w-full max-w-6xl"} ${isFixedPage ? "flex min-h-0 flex-1 flex-col" : ""}`}>{children}</div>
           </main>
         </PageTransition>
       </div>
