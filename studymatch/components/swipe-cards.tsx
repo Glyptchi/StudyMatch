@@ -124,7 +124,6 @@ export function SwipeCards() {
   const [index, setIndex] = useState(0);
   const [history, setHistory] = useState<{ index: number; addedLike: boolean }[]>([]);
   const { likedIds } = useLikedStudentIds();
-  const [feedback, setFeedback] = useState("");
   const [isLeaving, setIsLeaving] = useState(false);
   const deckRef = useRef<SwipeDeckControls>(null);
   const restoreFocusRef = useRef(false);
@@ -152,7 +151,6 @@ export function SwipeCards() {
     restoreFocusRef.current = restoreFocus;
     const saved = !liked || addLikedStudent(student.id);
     setHistory(current => [...current, { index, addedLike: liked && saved && !likedIds.includes(student.id) }]);
-    setFeedback(!saved ? "Suka belum tersimpan. Coba lagi." : liked ? `Kamu menyukai ${student.name}.` : `${student.name} dilewati.`);
     setIndex(current => (current + 1) % students.length);
     setIsLeaving(false);
   }
@@ -162,13 +160,11 @@ export function SwipeCards() {
     if (!previous || isLeaving) return;
     const previousStudent = students[previous.index];
     if (previous.addedLike && !removeLikedStudent(previousStudent.id)) {
-      setFeedback("Swipe belum bisa dibatalkan. Coba lagi.");
       return;
     }
     restoreFocusRef.current = false;
     setHistory(current => current.slice(0, -1));
     setIndex(previous.index);
-    setFeedback(`Swipe ${previousStudent.name} dibatalkan.`);
   }
 
   return (
@@ -189,7 +185,6 @@ export function SwipeCards() {
           </motion.div>
         </div>
         <p id="swipe-instructions" className="sr-only">Geser kanan untuk Suka, kiri untuk Lewati. Kamu juga bisa memakai tombol atau tombol panah keyboard.</p>
-        <p role="status" className="min-h-4 text-center text-xs leading-4 text-white/90">{feedback || "Geser kanan untuk Suka, kiri untuk Lewati."}</p>
       </div>
     </div>
   );
