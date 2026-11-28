@@ -1,0 +1,30 @@
+{
+  "source": "Pangkalan Data Pendidikan Tinggi — Portal Data Kemdiktisaintek",
+  "academicYear": "2024",
+  "publicationYear": "2025",
+  "universitySource": "https://data.kemdiktisaintek.go.id/dataset/perguruan-tinggi",
+  "programSource": "https://data.kemdiktisaintek.go.id/dataset/data-program-studi-pendidikan-tinggi-tahun-2025",
+  "universityDownload": "https://data.kemdiktisaintek.go.id/download/datasets/6",
+  "programDownload": "https://data.kemdiktisaintek.go.id/download/datasets/5",
+  "sha256": {
+    "universities": "94b96d96a219a9f976aedfa956889e9c8ce91e7f52657eeef4f00b7c164bac4f",
+    "programs": "ed3456e8dfa781f967daa60d278be62c61328012cac1fc0c087e2a7fce27cb69"
+  },
+  "universities": 4303,
+  "programs": 34685,
+  "levels": {
+    "D1": 38,
+    "D2": 87,
+    "D3": 3795,
+    "D4": 1896,
+    "Profesi": 1384,
+    "S1": 21492,
+    "S2": 4321,
+    "S2 Terapan": 64,
+    "S3": 1136,
+    "S3 Terapan": 5,
+    "Sp-1": 413,
+    "Sp-2": 54
+  },
+  "note": "Public snapshot, not a real-time registry. Duplicate campus/code/level rows removed; only reference codes, names, provinces, and levels retained."
+}

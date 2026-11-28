@@ -23,8 +23,8 @@ function ProfileInterests({ title, items, emptyText, section }: { title: string;
 
 export default function ProfilPage() {
   const { profile, isReady } = useProfile();
-  const date = new Date();
-  const today = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
+  const date = isReady ? new Date() : null;
+  const today = date ? `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}` : "";
   const age = isReady ? getAge(profile.birthDate, today) : null;
   const education = [profile.major, profile.school].filter(Boolean).join(" · ");
 

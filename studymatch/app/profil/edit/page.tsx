@@ -3,15 +3,16 @@
 import { useState, type FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ChevronDown } from "lucide-react";
+import { EducationFields } from "@/components/education-fields";
+import type { EducationValue } from "@/lib/education-options";
 import { ProfileChoices } from "@/components/profile-choices";
 import { ProfileStoriesEditor } from "@/components/profile-stories-editor";
 import { ProfileMainPhotoEditor } from "@/components/profile-main-photo-editor";
 import { ProfilePreview } from "@/components/profile-preview";
 import { saveProfile, useProfile } from "@/lib/browser-store";
-import { educationLevels, hobbyOptions, purposeOptions, subjectOptions, type Profile } from "@/lib/profile-data";
+import { hobbyOptions, purposeOptions, subjectOptions, type Profile } from "@/lib/profile-data";
 
-type ProfileFields = Pick<Profile, "name" | "bio" | "education" | "school" | "major" | "purposes" | "hobbies" | "skills" | "goals">;
+type ProfileFields = Pick<Profile, "name" | "bio" | "education" | "school" | "schoolId" | "major" | "majorId" | "purposes" | "hobbies" | "skills" | "goals">;
 
 const inputClass = "min-h-12 w-full min-w-0 rounded-2xl border border-input bg-card px-4 py-3 text-base outline-none placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/15";
 
@@ -19,7 +20,7 @@ function ProfileEditor({ profile }: { profile: Profile }) {
   const router = useRouter();
   const [draft, setDraft] = useState<ProfileFields>(() => ({
     name: profile.name, bio: profile.bio, education: profile.education, school: profile.school,
-    major: profile.major, purposes: profile.purposes, hobbies: profile.hobbies, skills: profile.skills, goals: profile.goals,
+    schoolId: profile.schoolId, major: profile.major, majorId: profile.majorId, purposes: profile.purposes, hobbies: profile.hobbies, skills: profile.skills, goals: profile.goals,
   }));
   const [error, setError] = useState("");
   const [tab, setTab] = useState<"edit" | "preview">(() => typeof window !== "undefined" && window.location.hash === "#preview" ? "preview" : "edit");
@@ -67,22 +68,9 @@ function ProfileEditor({ profile }: { profile: Profile }) {
             <p id="bio-count" className="mt-2 text-right text-sm text-muted-foreground">{draft.bio.length}/300</p>
           </div>
         </section>
-        <section id="education" className="space-y-5 py-7">
+        <section id="education" className="space-y-3 py-6">
           <h2 className="text-lg font-semibold">Pendidikan</h2>
-          <div>
-            <label htmlFor="education-level" className="mb-2 block text-sm font-semibold">Jenjang pendidikan</label>
-            <div className="relative">
-              <select id="education-level" name="education" value={draft.education} onChange={event => update("education", event.target.value)} className={`${inputClass} appearance-none pr-10`}>
-                <option value="">Pilih jenjangmu (opsional)</option>
-                {educationLevels.map(level => <option key={level} value={level}>{level}</option>)}
-              </select>
-              <ChevronDown size={18} aria-hidden="true" className="pointer-events-none absolute top-4 right-4 text-muted-foreground" />
-            </div>
-          </div>
-          <div className="grid gap-5 md:grid-cols-2">
-            <div><label htmlFor="school" className="mb-2 block text-sm font-semibold">Sekolah / kampus</label><input id="school" name="school" value={draft.school} onChange={event => update("school", event.target.value)} maxLength={120} autoComplete="organization" placeholder="Nama tempat belajarmu" className={inputClass} /></div>
-            <div><label htmlFor="major" className="mb-2 block text-sm font-semibold">Jurusan</label><input id="major" name="major" value={draft.major} onChange={event => update("major", event.target.value)} maxLength={100} placeholder="Contoh: Informatika" className={inputClass} /></div>
-          </div>
+          <EducationFields value={draft} onChange={(education: EducationValue) => { setDraft(current => ({ ...current, ...education })); setError(""); }} />
         </section>
         <section className="py-7"><ProfileChoices label="Tujuan di StudyMatch" name="purposes" options={purposeOptions} selected={draft.purposes} onChange={values => update("purposes", values)} /></section>
         <section className="py-7"><ProfileChoices label="Hobi & minat" name="hobbies" options={hobbyOptions} selected={draft.hobbies} onChange={values => update("hobbies", values)} /></section>

@@ -1,6 +1,8 @@
+import type { EducationValue } from "@/lib/education-options";
+export { educationLevels } from "@/lib/education-options";
+
 export const hobbyOptions = ["Teknologi", "Desain", "Musik", "Film", "Membaca", "Gaming", "Olahraga", "Fotografi", "Menulis", "Bisnis", "Bahasa", "Traveling"];
 export const subjectOptions = ["React", "Python", "UI/UX", "Matematika", "Bahasa Inggris", "Public Speaking", "Menulis", "Data Science", "Bisnis", "Desain Grafis"];
-export const educationLevels = ["SMP / sederajat", "SMA / SMK / sederajat", "Diploma", "S1", "S2", "S3", "Belajar mandiri"];
 export const purposeOptions = [
   "Lomba & kompetisi", "Belajar akademik", "Persiapan ujian", "Projek kolaborasi",
   "Partner belajar", "Networking", "Persiapan karier", "Berbagi ilmu", "Skripsi & riset",
@@ -18,14 +20,11 @@ export type ProfileStory = {
   sourceUrl?: string;
 };
 
-export type Profile = {
+export type Profile = EducationValue & {
   name: string;
   photo: string;
   birthDate: string;
   bio: string;
-  education: string;
-  school: string;
-  major: string;
   purposes: string[];
   hobbies: string[];
   skills: string[];
@@ -34,7 +33,7 @@ export type Profile = {
 };
 
 export const emptyProfile: Profile = {
-  name: "", photo: "", birthDate: "", bio: "", education: "", school: "", major: "", purposes: [], hobbies: [], skills: [], goals: [], stories: [],
+  name: "", photo: "", birthDate: "", bio: "", education: "", school: "", schoolId: "", major: "", majorId: "", purposes: [], hobbies: [], skills: [], goals: [], stories: [],
 };
 
 export function getAge(birthDate: string, today: string) {

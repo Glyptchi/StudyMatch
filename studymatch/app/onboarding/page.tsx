@@ -2,14 +2,16 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { BookOpen, ChevronDown, GraduationCap, Heart, Sparkles, Target, UserRound } from "lucide-react";
+import { BookOpen, GraduationCap, Heart, Sparkles, Target, UserRound } from "lucide-react";
 import { saveProfile, useProfile } from "@/lib/browser-store";
+import { EducationFields } from "@/components/education-fields";
+import type { EducationValue } from "@/lib/education-options";
 import { ProfileChoices as Choices } from "@/components/profile-choices";
-import { educationLevels, getAge, hobbyOptions as interests, purposeOptions, subjectOptions as subjects, type Profile } from "@/lib/profile-data";
+import { getAge, hobbyOptions as interests, purposeOptions, subjectOptions as subjects, type Profile } from "@/lib/profile-data";
 
-type OnboardingForm = Pick<Profile, "name" | "birthDate" | "education" | "school" | "major" | "purposes" | "hobbies" | "skills" | "goals">;
+type OnboardingForm = Pick<Profile, "name" | "birthDate" | "education" | "school" | "schoolId" | "major" | "majorId" | "purposes" | "hobbies" | "skills" | "goals">;
 const initialForm: OnboardingForm = {
-  name: "", birthDate: "", education: "", school: "", major: "", purposes: [], hobbies: [], skills: [], goals: [],
+  name: "", birthDate: "", education: "", school: "", schoolId: "", major: "", majorId: "", purposes: [], hobbies: [], skills: [], goals: [],
 };
 
 const steps = [
@@ -87,8 +89,8 @@ export default function OnboardingPage() {
       <form onSubmit={next} className="flex flex-1 flex-col" aria-labelledby="onboarding-title">
         <div className="flex-1 px-6 pb-8 pt-3">
           <div className="mb-5 flex size-14 items-center justify-center rounded-2xl bg-secondary/40 text-primary"><Icon size={27} strokeWidth={1.75} aria-hidden="true" /></div>
-          <h1 id="onboarding-title" ref={headingRef} tabIndex={-1} className="text-[1.875rem] font-bold leading-tight tracking-tight text-foreground outline-none">{current.title}</h1>
-          <p className="mb-7 mt-3 text-base leading-relaxed text-muted-foreground">{current.description}</p>
+          <h1 id="onboarding-title" ref={headingRef} tabIndex={-1} className={`text-[1.875rem] font-bold leading-tight tracking-tight text-foreground outline-none ${step === 1 ? "mb-5" : ""}`}>{current.title}</h1>
+          {step !== 1 && <p className="mb-7 mt-3 text-base leading-relaxed text-muted-foreground">{current.description}</p>}
 
           {step === 0 && (
             <div className="space-y-5">
@@ -108,28 +110,7 @@ export default function OnboardingPage() {
             </div>
           )}
 
-          {step === 1 && (
-            <div className="space-y-5">
-              <div>
-                <label htmlFor="education" className="mb-2 block text-sm font-semibold">Jenjang pendidikan</label>
-                <div className="relative">
-                  <select id="education" name="education" value={form.education} onChange={event => updateForm("education", event.target.value)} required className={`${inputClass} appearance-none pr-10`}>
-                    <option value="" disabled>Pilih jenjangmu</option>
-                    {educationLevels.map(level => <option key={level} value={level}>{level}</option>)}
-                  </select>
-                  <ChevronDown size={18} aria-hidden="true" className="pointer-events-none absolute right-4 top-4 text-muted-foreground" />
-                </div>
-              </div>
-              <div>
-                <label htmlFor="school" className="mb-2 block text-sm font-semibold">Sekolah / kampus <span className="font-normal text-muted-foreground">(opsional)</span></label>
-                <input id="school" name="school" value={form.school} onChange={event => updateForm("school", event.target.value)} maxLength={120} autoComplete="organization" placeholder="Nama tempat belajarmu" className={inputClass} />
-              </div>
-              <div>
-                <label htmlFor="major" className="mb-2 block text-sm font-semibold">Jurusan <span className="font-normal text-muted-foreground">(opsional)</span></label>
-                <input id="major" name="major" value={form.major} onChange={event => updateForm("major", event.target.value)} maxLength={100} placeholder="Contoh: Informatika" className={inputClass} />
-              </div>
-            </div>
-          )}
+          {step === 1 && <EducationFields value={form} requiredLevel levelId="education" onChange={(education: EducationValue) => { setForm(current => ({ ...current, ...education })); setError(""); }} />}
 
           {step === 2 && <Choices hideLabel label="Tujuan di StudyMatch" name="purposes" options={purposeOptions} selected={form.purposes} onChange={values => updateForm("purposes", values)} />}
           {step === 3 && <Choices hideLabel label="Hobi dan minat" name="hobbies" options={interests} selected={form.hobbies} onChange={values => updateForm("hobbies", values)} />}

@@ -1,0 +1,18 @@
+[
+  { "id": "001002", "name": "Universitas Indonesia", "aliases": ["UI"] },
+  { "id": "001001", "name": "Universitas Gadjah Mada", "aliases": ["UGM"] },
+  { "id": "002001", "name": "Institut Teknologi Bandung", "aliases": ["ITB"] },
+  { "id": "002003", "name": "Institut Pertanian Bogor", "aliases": ["IPB", "IPB University"] },
+  { "id": "002002", "name": "Institut Teknologi Sepuluh Nopember", "aliases": ["ITS"] },
+  { "id": "001004", "name": "Universitas Airlangga", "aliases": ["UNAIR"] },
+  { "id": "001007", "name": "Universitas Padjadjaran", "aliases": ["UNPAD"] },
+  { "id": "001008", "name": "Universitas Diponegoro", "aliases": ["UNDIP"] },
+  { "id": "001019", "name": "Universitas Brawijaya", "aliases": ["UB"] },
+  { "id": "001027", "name": "Universitas Sebelas Maret", "aliases": ["UNS"] },
+  { "id": "001005", "name": "Universitas Hasanuddin", "aliases": ["UNHAS"] },
+  { "id": "001006", "name": "Universitas Andalas", "aliases": ["UNAND"] },
+  { "id": "001003", "name": "Universitas Sumatera Utara", "aliases": ["USU"] },
+  { "id": "031038", "name": "Universitas Bina Nusantara", "aliases": ["BINUS"] },
+  { "id": "041057", "name": "Universitas Telkom", "aliases": ["Telkom"] },
+  { "id": "051001", "name": "Universitas Islam Indonesia", "aliases": ["UII"] }
+]
