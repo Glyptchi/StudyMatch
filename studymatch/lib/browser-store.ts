@@ -3,6 +3,7 @@
 import { useSyncExternalStore } from "react";
 import { students } from "@/lib/dummy-data";
 import { educationLevels, emptyProfile, hobbyOptions, purposeOptions, subjectOptions, type Profile } from "@/lib/profile-data";
+import { normalizeProfilePhoto } from "@/lib/profile-photo";
 
 const PROFILE_KEY = "studymatch.profile.v1";
 const PROFILE_NAME_KEY = "studymatch.profile-name.v1";
@@ -90,6 +91,7 @@ function parseProfile(value: string | null, legacyName: string | null): Profile 
   return {
     ...emptyProfile,
     name: text(data.name, 60) || text(legacyName, 60),
+    photo: normalizeProfilePhoto(data.photo),
     birthDate: typeof data.birthDate === "string" && /^\d{4}-\d{2}-\d{2}$/.test(data.birthDate) ? data.birthDate : "",
     bio: text(data.bio, 300),
     education: typeof data.education === "string" && educationLevels.includes(data.education) ? data.education : "",

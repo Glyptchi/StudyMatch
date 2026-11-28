@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { GraduationCap, Pencil, UserRound } from "lucide-react";
 import { getInitials, useProfile } from "@/lib/browser-store";
 import { getAge } from "@/lib/profile-data";
@@ -39,14 +40,15 @@ export default function ProfilPage() {
         <div className="lg:grid lg:grid-cols-[280px_minmax(0,1fr)] lg:items-start lg:gap-16">
           <div className="flex flex-col items-center pb-8 text-center lg:sticky lg:top-2 lg:pb-0">
             <div className="relative">
-              <div className="flex size-40 items-center justify-center rounded-full border-4 border-card bg-secondary text-5xl font-bold text-secondary-foreground ring-4 ring-primary ring-offset-4 ring-offset-card lg:size-48 lg:text-6xl">
-                {profile.name ? getInitials(profile.name) : <UserRound size={64} strokeWidth={1.5} aria-hidden="true" />}
+              <div className="relative flex size-40 items-center justify-center overflow-hidden rounded-full border-4 border-card bg-secondary text-5xl font-bold text-secondary-foreground ring-4 ring-primary ring-offset-4 ring-offset-card lg:size-48 lg:text-6xl">
+                {profile.photo ? <Image src={profile.photo} alt={`Foto profil ${profile.name || "kamu"}`} fill sizes="192px" unoptimized className="object-cover object-[50%_20%]" /> : profile.name ? getInitials(profile.name) : <UserRound size={64} strokeWidth={1.5} aria-hidden="true" />}
               </div>
               <Link href="/profil/edit" aria-label="Ubah profil" className="absolute right-0 bottom-0 flex size-12 items-center justify-center rounded-full border-4 border-card bg-accent text-accent-foreground shadow-sm hover:bg-accent/85"><Pencil size={18} aria-hidden="true" /></Link>
             </div>
             <h2 className="mt-7 max-w-full text-3xl font-bold tracking-tight wrap-anywhere">{profile.name || "Lengkapi profilmu"}{age !== null && <span className="font-normal text-muted-foreground">, {age}</span>}</h2>
             {education && <p className="mt-3 max-w-full text-sm leading-relaxed text-muted-foreground wrap-anywhere">{education}</p>}
             <Link href="/profil/edit" className="mt-6 inline-flex min-h-12 items-center justify-center gap-2 rounded-full bg-accent px-7 py-3 font-semibold text-accent-foreground hover:bg-accent/85"><Pencil size={17} aria-hidden="true" />Edit profil</Link>
+            <Link href="/profil/pratinjau" className="mt-3 inline-flex min-h-11 items-center text-sm font-semibold text-primary underline underline-offset-4">Lihat tampilan Swipe</Link>
             <p className="mt-4 max-w-64 text-sm leading-relaxed text-muted-foreground">Ceritakan dirimu. Teman belajar yang cocok berawal dari kenalan.</p>
           </div>
 

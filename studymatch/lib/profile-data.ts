@@ -8,6 +8,7 @@ export const purposeOptions = [
 
 export type Profile = {
   name: string;
+  photo: string;
   birthDate: string;
   bio: string;
   education: string;
@@ -20,7 +21,7 @@ export type Profile = {
 };
 
 export const emptyProfile: Profile = {
-  name: "", birthDate: "", bio: "", education: "", school: "", major: "", purposes: [], hobbies: [], skills: [], goals: [],
+  name: "", photo: "", birthDate: "", bio: "", education: "", school: "", major: "", purposes: [], hobbies: [], skills: [], goals: [],
 };
 
 export function getAge(birthDate: string, today: string) {

@@ -2,31 +2,14 @@
 
 import { useEffect, useImperativeHandle, useLayoutEffect, useRef, useState, type Ref } from "react";
 import Link from "next/link";
-import Image from "next/image";
-import { BookOpen, GraduationCap, MessageCircle, RotateCcw, X } from "lucide-react";
+import { BookOpen, MessageCircle, RotateCcw, X } from "lucide-react";
 import { animate, motion, useMotionValue, useMotionValueEvent, useReducedMotion, useTransform, type AnimationPlaybackControls, type MotionValue, type PanInfo } from "motion/react";
 import { students } from "@/lib/dummy-data";
 import { addLikedStudent, removeLikedStudent, useLikedStudentIds } from "@/lib/browser-store";
+import { SwipeProfileContent as ProfileContent } from "@/components/swipe-profile-content";
 
 type Student = (typeof students)[number];
 const BUTTON_BACKGROUND = "rgba(0, 0, 0, 0.2)";
-
-function ProfileContent({ student }: { student: Student }) {
-  return (
-    <>
-      <Image src={student.photo} alt={`Foto profil dummy ${student.name}`} fill sizes="(min-width: 480px) 480px, 100vw" loading="eager" draggable={false} className="pointer-events-none object-cover object-[50%_20%]" />
-      <div aria-hidden="true" className="pointer-events-none absolute inset-0" style={{ background: "linear-gradient(to top, rgba(18, 49, 45, 0.55), rgba(18, 49, 45, 0.7) 35%, transparent 75%)" }} />
-      <div className="absolute inset-x-0 bottom-32 px-6 text-white [@media(max-height:650px)]:bottom-28 [@media(max-height:650px)]:px-5">
-        <h2 className="text-[2rem] leading-tight font-bold tracking-tight [@media(max-height:650px)]:text-3xl">{student.name}</h2>
-        <p className="mt-3 flex items-start gap-2 text-lg leading-snug font-semibold [@media(max-height:650px)]:mt-2"><GraduationCap size={21} aria-hidden="true" className="mt-0.5 shrink-0" />{student.major}</p>
-        <p className="mt-1 text-base leading-relaxed font-medium text-white/95">{student.university}</p>
-        <div className="mt-4 flex flex-wrap gap-2 [@media(max-height:650px)]:mt-3">
-          {student.subjects.map(subject => <span key={subject} className="rounded-full border border-white/25 bg-white/15 px-3 py-1 text-xs font-medium text-white backdrop-blur-sm">{subject}</span>)}
-        </div>
-      </div>
-    </>
-  );
-}
 
 type SwipeDeckControls = { choose: (liked: boolean) => void; focus: () => void };
 

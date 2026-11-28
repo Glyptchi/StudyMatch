@@ -1,12 +1,14 @@
 "use client";
 
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { ChevronDown } from "lucide-react";
+import { Camera, ChevronDown, Upload } from "lucide-react";
 import { ProfileChoices } from "@/components/profile-choices";
 import { saveProfile, useProfile } from "@/lib/browser-store";
 import { educationLevels, hobbyOptions, purposeOptions, subjectOptions, type Profile } from "@/lib/profile-data";
+import { prepareProfilePhoto } from "@/lib/profile-photo";
 
 const inputClass = "min-h-12 w-full min-w-0 rounded-2xl border border-input bg-card px-4 py-3 text-base outline-none placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/15";
 
@@ -14,18 +16,36 @@ function ProfileEditor({ profile }: { profile: Profile }) {
   const router = useRouter();
   const [draft, setDraft] = useState<Profile>(() => ({ ...profile }));
   const [error, setError] = useState("");
+  const [photoError, setPhotoError] = useState("");
+  const [isPhotoProcessing, setIsPhotoProcessing] = useState(false);
+  const photoInputRef = useRef<HTMLInputElement>(null);
   function update<K extends keyof Profile>(field: K, value: Profile[K]) {
     setDraft(current => ({ ...current, [field]: value }));
     setError("");
   }
+  async function uploadPhoto(event: ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+    setPhotoError("");
+    setIsPhotoProcessing(true);
+    try {
+      update("photo", await prepareProfilePhoto(file));
+    } catch (error) {
+      setPhotoError(error instanceof Error ? error.message : "Foto belum bisa diproses. Coba lagi, ya.");
+    } finally {
+      setIsPhotoProcessing(false);
+    }
+  }
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (isPhotoProcessing) return;
     if (!draft.name.trim()) {
       setError("Isi namamu dulu, ya.");
       return;
     }
     if (!saveProfile(draft)) {
-      setError("Profil belum bisa disimpan di browser. Coba lagi, ya.");
+      setError("Profil belum bisa disimpan di browser. Coba foto yang lebih kecil atau periksa ruang penyimpanan browser.");
       return;
     }
     router.push("/profil");
@@ -34,7 +54,26 @@ function ProfileEditor({ profile }: { profile: Profile }) {
   return (
     <form onSubmit={submit} className="relative" aria-labelledby="edit-profile-title">
       <div className="divide-y divide-border">
-        <section className="space-y-5 pb-7">
+        <section id="photo" className="space-y-4 pb-7">
+          <div>
+            <h2 className="text-lg font-semibold">Foto profil</h2>
+            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">Pilih foto utama untuk profil Swipe kamu. Foto vertikal akan terlihat lebih pas.</p>
+          </div>
+          <div className="flex items-start gap-5">
+            <div className="relative flex h-44 w-32 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-secondary text-primary">
+              {draft.photo ? <Image src={draft.photo} alt="Pratinjau foto profilmu" fill sizes="128px" unoptimized className="object-cover object-[50%_20%]" /> : <Camera size={36} strokeWidth={1.5} aria-hidden="true" />}
+            </div>
+            <div className="min-w-0 flex-1 space-y-3">
+              <input ref={photoInputRef} id="profile-photo" type="file" accept="image/jpeg,image/png,image/webp" onChange={uploadPhoto} disabled={isPhotoProcessing} aria-label="Pilih foto profil" aria-describedby="photo-help" className="sr-only" tabIndex={-1} />
+              <button type="button" onClick={() => photoInputRef.current?.click()} disabled={isPhotoProcessing} className="inline-flex min-h-11 items-center justify-center gap-2 rounded-2xl bg-secondary px-4 py-3 text-sm font-semibold text-secondary-foreground hover:bg-secondary/70 disabled:cursor-wait disabled:opacity-50">{!isPhotoProcessing && <Upload size={17} aria-hidden="true" />}{isPhotoProcessing ? "Memproses…" : draft.photo ? "Ganti foto" : "Upload foto"}</button>
+              {draft.photo && <button type="button" onClick={() => { update("photo", ""); setPhotoError(""); }} disabled={isPhotoProcessing} className="block min-h-11 text-sm font-semibold text-muted-foreground underline underline-offset-4 disabled:opacity-50">Hapus foto</button>}
+              <p id="photo-help" className="text-sm leading-relaxed text-muted-foreground">JPG, PNG, atau WebP. Maksimal 10 MB.</p>
+            </div>
+          </div>
+          {isPhotoProcessing && <p role="status" className="text-sm text-primary">Menyiapkan foto profilmu…</p>}
+          {photoError && <p role="alert" className="text-sm text-destructive">{photoError}</p>}
+        </section>
+        <section className="space-y-5 py-7">
           <div>
             <label htmlFor="name" className="mb-2 block text-sm font-semibold">Nama panggilan</label>
             <input id="name" name="name" value={draft.name} onChange={event => update("name", event.target.value)} required maxLength={60} autoComplete="given-name" placeholder="Kamu ingin dipanggil siapa?" className={inputClass} />
@@ -71,7 +110,7 @@ function ProfileEditor({ profile }: { profile: Profile }) {
         {error && <p role="alert" className="mb-3 text-sm text-destructive">{error}</p>}
         <div className="flex gap-3">
           <Link href="/profil" className="inline-flex min-h-12 items-center justify-center rounded-2xl border border-input px-5 text-sm font-semibold hover:bg-background">Batal</Link>
-          <button type="submit" className="min-h-12 flex-1 rounded-2xl bg-accent px-5 py-3 font-semibold text-accent-foreground hover:bg-accent/85">Simpan perubahan</button>
+          <button type="submit" disabled={isPhotoProcessing} className="min-h-12 flex-1 rounded-2xl bg-accent px-5 py-3 font-semibold text-accent-foreground hover:bg-accent/85 disabled:cursor-wait disabled:opacity-50">Simpan perubahan</button>
         </div>
         <p className="mt-3 text-center text-xs leading-relaxed text-muted-foreground">Perubahan disimpan di browser ini.</p>
       </div>
