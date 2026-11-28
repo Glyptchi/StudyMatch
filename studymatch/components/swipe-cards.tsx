@@ -5,9 +5,10 @@ import Link from "next/link";
 import { BookOpen, ChevronUp, MessageCircle, RotateCcw, X } from "lucide-react";
 import { animate, motion, useMotionValue, useMotionValueEvent, useReducedMotion, useTransform, type AnimationPlaybackControls, type MotionValue, type PanInfo } from "motion/react";
 import { students } from "@/lib/dummy-data";
-import { addLikedStudent, removeLikedStudent, useLikedStudentIds } from "@/lib/browser-store";
+import { addLikedStudent, getLikedStudentIds, removeLikedStudent } from "@/lib/browser-store";
 import { SwipeProfileContent as ProfileContent } from "@/components/swipe-profile-content";
 import { ProfileDetails } from "@/components/profile-details";
+import { SwipeChatRequest } from "@/components/swipe-chat-request";
 
 type Student = (typeof students)[number];
 const BUTTON_BACKGROUND = "rgba(0, 0, 0, 0.2)";
@@ -108,8 +109,8 @@ function SwipeDeck({ student, nextStudent, isLeaving, onDecision, onBusyChange, 
 
   return (
     <div className="relative isolate min-h-0 flex-1">
-      <motion.div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden bg-[#12312d] lg:rounded-3xl"
-        style={{ scale: reduceMotion ? 1 : previewScale, y: reduceMotion ? 0 : previewY }}>
+      <motion.div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden bg-[#12312d] motion-reduce:transform-none! lg:rounded-3xl"
+        style={{ scale: previewScale, y: previewY }}>
         <ProfileContent student={nextStudent} />
       </motion.div>
       <motion.article ref={cardRef} tabIndex={0}
@@ -149,9 +150,10 @@ function SwipeDeck({ student, nextStudent, isLeaving, onDecision, onBusyChange, 
 export function SwipeCards() {
   const [index, setIndex] = useState(0);
   const [history, setHistory] = useState<{ index: number; addedLike: boolean }[]>([]);
-  const { likedIds } = useLikedStudentIds();
   const [isLeaving, setIsLeaving] = useState(false);
   const [detailsOpen, setDetailsOpen] = useState(false);
+  const [chatOpen, setChatOpen] = useState(false);
+  const chatButtonRef = useRef<HTMLButtonElement>(null);
   const detailsButtonRef = useRef<HTMLButtonElement>(null);
   const deckRef = useRef<SwipeDeckControls>(null);
   const restoreFocusRef = useRef(false);
@@ -177,10 +179,16 @@ export function SwipeCards() {
 
   function handleDecision(liked: boolean, restoreFocus: boolean) {
     restoreFocusRef.current = restoreFocus;
+    const wasLiked = getLikedStudentIds().includes(student.id);
     const saved = !liked || addLikedStudent(student.id);
-    setHistory(current => [...current, { index, addedLike: liked && saved && !likedIds.includes(student.id) }]);
+    setHistory(current => [...current, { index, addedLike: liked && saved && !wasLiked }]);
     setIndex(current => (current + 1) % students.length);
     setIsLeaving(false);
+  }
+
+  function handleMessageSent() {
+    setChatOpen(false);
+    void deckRef.current?.choose(true);
   }
 
   function undoSwipe() {
@@ -208,14 +216,13 @@ export function SwipeCards() {
           <button type="button" onClick={undoSwipe} disabled={isLeaving || history.length === 0} aria-label="Batalkan swipe terakhir" style={{ backgroundColor: BUTTON_BACKGROUND }} className="flex size-11 items-center justify-center rounded-full text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white disabled:cursor-not-allowed"><RotateCcw size={22} aria-hidden="true" /></button>
           <motion.button onClick={() => deckRef.current?.choose(false)} disabled={isLeaving} aria-label={`Lewati ${student.name}`} style={{ scale: reduceMotion ? 1 : passScale, opacity: passOpacity, backgroundColor: passBackground }} className="flex size-14 items-center justify-center rounded-full text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white disabled:cursor-wait"><X size={27} aria-hidden="true" /><span className="sr-only">Lewati</span></motion.button>
           <motion.button onClick={() => deckRef.current?.choose(true)} disabled={isLeaving} aria-label={`Suka ${student.name}`} style={{ scale: reduceMotion ? 1 : bookScale, opacity: bookOpacity, backgroundColor: bookBackground, color: bookColor }} className="flex size-14 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white disabled:cursor-wait"><BookOpen size={29} aria-hidden="true" /><span className="sr-only">Suka</span></motion.button>
-          <motion.div style={{ opacity: chatOpacity }}>
-            <Link href="/chat" aria-label="Buka chat" style={{ backgroundColor: BUTTON_BACKGROUND }} className="flex size-11 items-center justify-center rounded-full text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white"><MessageCircle size={22} aria-hidden="true" /></Link>
-          </motion.div>
+          <motion.button ref={chatButtonRef} type="button" onClick={() => setChatOpen(true)} disabled={isLeaving} aria-label={`Kirim pesan pembuka ke ${student.name}`} aria-haspopup="dialog" aria-expanded={chatOpen} style={{ opacity: chatOpacity, backgroundColor: BUTTON_BACKGROUND }} className="flex size-11 items-center justify-center rounded-full text-white focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-white disabled:cursor-wait"><MessageCircle size={22} aria-hidden="true" /></motion.button>
         </div>
         <button ref={detailsButtonRef} type="button" onClick={() => deckRef.current?.openDetails()} disabled={isLeaving} aria-haspopup="dialog" aria-expanded={detailsOpen} className="flex min-h-11 items-center gap-1.5 rounded-full px-5 text-sm font-semibold text-white/90 focus-visible:outline-2 focus-visible:outline-white disabled:opacity-50"><ChevronUp size={17} aria-hidden="true" />Lihat profil</button>
         <p id="swipe-instructions" className="sr-only">Geser kanan untuk Suka, kiri untuk Lewati, atau ke atas untuk melihat profil lengkap. Kamu juga bisa memakai tombol atau tombol panah keyboard.</p>
       </div>
       <ProfileDetails profile={{ ...student, school: student.university }} open={detailsOpen} onOpenChange={setDetailsOpen} returnFocusRef={detailsButtonRef} actions={<div className="flex gap-3"><button type="button" onClick={() => { setDetailsOpen(false); void deckRef.current?.choose(false); }} className="flex min-h-12 flex-1 items-center justify-center gap-2 rounded-full border border-border text-sm font-semibold"><X size={19} aria-hidden="true" />Lewati</button><button type="button" onClick={() => { setDetailsOpen(false); void deckRef.current?.choose(true); }} className="flex min-h-12 flex-1 items-center justify-center gap-2 rounded-full bg-accent px-4 text-sm font-semibold text-accent-foreground"><BookOpen size={20} aria-hidden="true" />Belajar bareng</button></div>} />
+      <SwipeChatRequest key={`chat-${student.id}`} student={student} open={chatOpen} onOpenChange={setChatOpen} onSent={handleMessageSent} returnFocusRef={chatButtonRef} />
     </div>
   );
 }

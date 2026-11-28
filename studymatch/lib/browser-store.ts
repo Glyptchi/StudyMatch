@@ -1,49 +1,14 @@
 "use client";
 
-import { useSyncExternalStore } from "react";
+import { readBrowserValue as read, writeBrowserValue as write, useBrowserValue } from "@/lib/browser-storage";
 import { students } from "@/lib/dummy-data";
 import { educationLevels, emptyProfile, hobbyOptions, MAX_PROFILE_STORIES, MAX_STORY_PHOTO_LENGTH, purposeOptions, storyCategories, subjectOptions, type Profile, type ProfileStory } from "@/lib/profile-data";
 import { normalizeProfilePhoto } from "@/lib/profile-photo";
 
 const PROFILE_KEY = "studymatch.profile.v1";
 const PROFILE_NAME_KEY = "studymatch.profile-name.v1";
-const LIKES_KEY = "studymatch.likes.v1";
-const CHANGE_EVENT = "studymatch:storage-change";
+export const LIKES_KEY = "studymatch.likes.v1";
 const studentIds = new Set(students.map(student => student.id));
-
-function read(key: string) {
-  try {
-    return window.localStorage.getItem(key);
-  } catch {
-    return null;
-  }
-}
-
-function write(key: string, value: string) {
-  try {
-    window.localStorage.setItem(key, value);
-  } catch {
-    return false;
-  }
-  // The native storage event only fires in other tabs.
-  window.dispatchEvent(new Event(CHANGE_EVENT));
-  return true;
-}
-
-function subscribe(notify: () => void) {
-  window.addEventListener("storage", notify);
-  window.addEventListener(CHANGE_EVENT, notify);
-  return () => {
-    window.removeEventListener("storage", notify);
-    window.removeEventListener(CHANGE_EVENT, notify);
-  };
-}
-
-function useBrowserValue(key: string) {
-  const value = useSyncExternalStore(subscribe, () => read(key), () => null);
-  const isReady = useSyncExternalStore(subscribe, () => true, () => false);
-  return { value, isReady };
-}
 
 function parseLikes(value: string | null): string[] {
   try {
@@ -58,6 +23,10 @@ function parseLikes(value: string | null): string[] {
 export function useLikedStudentIds() {
   const { value, isReady } = useBrowserValue(LIKES_KEY);
   return { likedIds: parseLikes(value), isReady };
+}
+
+export function getLikedStudentIds() {
+  return parseLikes(read(LIKES_KEY));
 }
 
 export function addLikedStudent(id: string) {
