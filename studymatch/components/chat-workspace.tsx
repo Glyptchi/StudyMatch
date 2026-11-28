@@ -1,15 +1,19 @@
 "use client";
 
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowLeft, Clock3, LockKeyhole, MessageCircle, Send } from "lucide-react";
+import { ArrowLeft, Clock3, LockKeyhole, MessageCircle } from "lucide-react";
+import { ChatComposer } from "@/components/chat-composer";
+import { ChatAttachment } from "@/components/chat-attachment";
+import type { PreparedChatAttachment } from "@/lib/chat-attachments";
 import { students } from "@/lib/dummy-data";
-import { MAX_CHAT_MESSAGE_LENGTH, sendChatMessage, simulateIncomingReply, useConversations, type Conversation } from "@/lib/chat-store";
+import { getChatMessagePreview, MAX_CHAT_MESSAGE_LENGTH, simulateIncomingReply, useConversations, type Conversation } from "@/lib/chat-store";
 
 export function ChatWorkspace({ initialId }: { initialId: string | null }) {
   const { conversations, isReady } = useConversations();
   const [drafts, setDrafts] = useState<Record<string, string>>({});
+  const [attachmentDrafts, setAttachmentDrafts] = useState<Record<string, PreparedChatAttachment[]>>({});
   const [selection, setSelection] = useState({ id: initialId ?? "raka", open: !!initialId });
   const [error, setError] = useState("");
   const logRef = useRef<HTMLDivElement>(null);
@@ -41,13 +45,6 @@ export function ChatWorkspace({ initialId }: { initialId: string | null }) {
     }
   }, [selection.id, selection.open, isReady]);
 
-  function send(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const result = sendChatMessage(student.id, draft);
-    if (!result.ok) { setError(result.error); return; }
-    setDraft("");
-  }
-
   function renderConversation(entry: Conversation) {
     const person = students.find(person => person.id === entry.studentId)!;
     const lastMessage = entry.messages.at(-1);
@@ -59,7 +56,7 @@ export function ChatWorkspace({ initialId }: { initialId: string | null }) {
         ref={button => { if (button) listButtonsRef.current.set(person.id, button); else listButtonsRef.current.delete(person.id); }}
         className={`flex min-h-20 w-full items-center gap-3 border-b border-border/50 px-5 py-3 text-left transition-colors hover:bg-accent/10 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-accent ${selection.id === person.id ? "lg:bg-accent/15" : ""}`}>
         <span className="relative size-12 shrink-0 overflow-hidden rounded-full bg-accent/15"><Image src={person.photo} alt="" fill sizes="48px" className="object-cover object-[50%_20%]" /></span>
-        <span className="min-w-0 flex-1"><span className="flex items-center gap-2"><span className="truncate text-base font-semibold">{person.name}</span>{entry.status === "pending" && <span className="ml-auto shrink-0 rounded-full bg-accent/20 px-2 py-1 text-xs font-semibold text-foreground">{entry.direction === "outgoing" ? "Menunggu" : "Baru"}</span>}</span><span className="mt-1 block truncate text-sm text-muted-foreground">{lastMessage ? `${lastMessage.mine ? "Kamu: " : ""}${lastMessage.text}` : "Mulai percakapan"}</span></span>
+        <span className="min-w-0 flex-1"><span className="flex items-center gap-2"><span className="truncate text-base font-semibold">{person.name}</span>{entry.status === "pending" && <span className="ml-auto shrink-0 rounded-full bg-accent/20 px-2 py-1 text-xs font-semibold text-foreground">{entry.direction === "outgoing" ? "Menunggu" : "Baru"}</span>}</span><span className="mt-1 block truncate text-sm text-muted-foreground">{lastMessage ? `${lastMessage.mine ? "Kamu: " : ""}${getChatMessagePreview(lastMessage)}` : "Mulai percakapan"}</span></span>
       </button>
     );
   }
@@ -82,13 +79,10 @@ export function ChatWorkspace({ initialId }: { initialId: string | null }) {
             <div className="min-w-0 flex-1"><h1 className="truncate font-semibold lg:hidden">{student.name}</h1><h2 className="hidden truncate font-semibold lg:block">{student.name}</h2><p className="mt-0.5 text-sm text-muted-foreground">{conversation?.status === "active" ? "Terhubung" : conversation?.status === "pending" ? conversation.direction === "outgoing" ? "Menunggu balasan" : "Pesan pembuka" : conversation?.status === "declined" ? "Percakapan ditutup" : "Belum ada percakapan"}</p></div>
           </div>
           <div ref={logRef} role="log" aria-label={`Pesan dengan ${student.name}`} aria-live="polite" tabIndex={0} className="flex min-h-0 flex-1 flex-col gap-3 overflow-x-hidden overflow-y-auto overscroll-contain p-4 lg:p-6">
-            {messages?.map(message => <p key={message.id} className={`relative max-w-[85%] shrink-0 rounded-2xl px-4 py-3 text-base leading-relaxed whitespace-pre-wrap wrap-anywhere lg:max-w-[75%] ${message.mine ? "self-end bg-accent text-accent-foreground" : "self-start bg-background text-foreground"}`}><span className="sr-only">{message.mine ? "Kamu: " : `${student.name}: `}</span>{message.text}</p>)}
+            {messages?.map(message => <div key={message.id} className={`relative max-w-[85%] shrink-0 rounded-2xl p-3 text-base leading-relaxed wrap-anywhere lg:max-w-[75%] ${message.mine ? "self-end bg-accent text-accent-foreground" : "self-start bg-background text-foreground"}`}><span className="sr-only">{message.mine ? "Kamu: " : `${student.name}: `}</span>{message.attachments && <div className="space-y-2">{message.attachments.map(attachment => <ChatAttachment key={attachment.id} attachment={attachment} />)}</div>}{message.text && <p className={`whitespace-pre-wrap ${message.attachments?.length ? "mt-2" : "px-1"}`}>{message.text}</p>}</div>)}
             {!conversation && <div className="m-auto text-center"><MessageCircle size={32} className="mx-auto mb-3 text-accent" aria-hidden="true" /><p className="text-sm text-muted-foreground">Mulai kenalan lewat Swipe.</p><Link href="/swipe" className="mt-2 inline-flex min-h-11 items-center text-sm font-semibold text-primary underline">Buka Swipe</Link></div>}
           </div>
-          {(conversation?.status === "active" || (conversation?.status === "pending" && conversation.direction === "incoming")) ? <form onSubmit={send} className="shrink-0 border-t border-border p-3 lg:p-4">
-            {error && <p role="alert" className="mb-2 text-sm text-destructive">{error}</p>}
-            <div className="flex gap-2"><label htmlFor="message" className="sr-only">Tulis pesan</label><input id="message" value={draft} onChange={event => setDraft(event.target.value)} maxLength={MAX_CHAT_MESSAGE_LENGTH} placeholder={conversation.status === "pending" ? `Balas ${student.name.split(" ")[0]}…` : "Tulis pesan…"} className="min-h-12 min-w-0 flex-1 rounded-2xl border border-input px-3 py-3 text-base outline-none focus:border-accent focus:ring-2 focus:ring-accent/25" autoComplete="off" /><button type="submit" disabled={!draft.trim()} aria-label="Kirim pesan" className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-accent text-accent-foreground hover:bg-accent/85 disabled:opacity-40"><Send size={20} aria-hidden="true" /></button></div>
-          </form> : conversation ? <div className="shrink-0 border-t border-accent/20 bg-accent/10 p-4">
+          {(conversation?.status === "active" || (conversation?.status === "pending" && conversation.direction === "incoming")) ? <ChatComposer key={student.id} studentId={student.id} recipient={student.name.split(" ")[0]} pending={conversation.status === "pending"} draft={draft} onDraftChange={setDraft} attachments={attachmentDrafts[student.id] ?? []} onAttachmentsChange={next => setAttachmentDrafts(current => ({ ...current, [student.id]: typeof next === "function" ? next(current[student.id] ?? []) : next }))} /> : conversation ? <div className="shrink-0 border-t border-accent/20 bg-accent/10 p-4">
             {error && <p role="alert" className="mb-2 text-sm text-destructive">{error}</p>}
             <p role="status" className="flex items-center gap-2 text-sm leading-relaxed text-muted-foreground">{conversation.status === "pending" ? <Clock3 size={18} className="shrink-0" aria-hidden="true" /> : <LockKeyhole size={18} className="shrink-0" aria-hidden="true" />}{conversation.status === "pending" ? `Menunggu balasan ${student.name.split(" ")[0]}.` : "Percakapan ini sudah ditutup."}</p>
             {conversation.status === "pending" && <details className="mt-3 text-sm text-muted-foreground"><summary className="w-fit cursor-pointer py-1">Simulasi demo</summary><form onSubmit={event => {

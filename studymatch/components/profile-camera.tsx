@@ -12,12 +12,13 @@ function cameraError(error: unknown) {
   return error instanceof Error ? error.message : "Kamera belum bisa dibuka. Coba lagi atau pilih foto dari galeri.";
 }
 
-export function ProfileCamera({ active, facing, busy, onCapture, onNativeCapture }: {
+export function ProfileCamera({ active, facing, busy, onCapture, onNativeCapture, captureName }: {
   active: boolean;
   facing: "user" | "environment";
   busy: boolean;
   onCapture: (file: File) => Promise<void>;
   onNativeCapture: () => void;
+  captureName?: string;
 }) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const generationRef = useRef(0);
@@ -83,7 +84,7 @@ export function ProfileCamera({ active, facing, busy, onCapture, onNativeCapture
       const blob = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, "image/jpeg", 0.9));
       if (generation !== generationRef.current) return;
       if (!blob) throw new Error("Foto belum bisa diambil. Coba lagi, ya.");
-      await onCapture(new File([blob], facing === "user" ? "Foto profil.jpg" : "Cerita dari kamera.jpg", { type: "image/jpeg" }));
+      await onCapture(new File([blob], captureName ?? (facing === "user" ? "Foto profil.jpg" : "Cerita dari kamera.jpg"), { type: "image/jpeg" }));
     } catch (error) {
       if (generation === generationRef.current) setState(current => ({ ...current, error: cameraError(error) }));
     } finally {

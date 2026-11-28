@@ -4,13 +4,14 @@ import { useMemo } from "react";
 import { students } from "@/lib/dummy-data";
 import { getLikedStudentIds, LIKES_KEY } from "@/lib/browser-store";
 import { readBrowserValue, useBrowserValue, writeBrowserValue, writeBrowserValues } from "@/lib/browser-storage";
+import { MAX_CHAT_ATTACHMENTS, normalizeChatAttachments, removeChatAttachmentFiles, saveChatAttachmentFiles, type ChatAttachment, type PreparedChatAttachment } from "@/lib/chat-attachments";
 
 export const MAX_OPENING_LENGTH = 500;
 export const MAX_CHAT_MESSAGE_LENGTH = 1000;
 const CHAT_KEY = "studymatch.chats.v1";
 const studentIds = new Set(students.map(student => student.id));
 
-export type ChatMessage = { id: string; text: string; mine: boolean };
+export type ChatMessage = { id: string; text: string; mine: boolean; attachments?: ChatAttachment[] };
 export type Conversation = {
   studentId: string;
   direction: "incoming" | "outgoing";
@@ -38,8 +39,10 @@ function parseConversations(raw: string | null): Conversations {
       // Read the old approval-based status too, but only a real reply unlocks chat.
       if (!["pending", "active", "accepted", "declined"].includes(entry.status ?? "") || !["incoming", "outgoing"].includes(entry.direction ?? "") || !Array.isArray(entry.messages)) continue;
       const messages = entry.messages.slice(-200).flatMap((message, index): ChatMessage[] => {
-        if (!message || typeof message.text !== "string" || !message.text.trim() || typeof message.mine !== "boolean") return [];
-        return [{ id: typeof message.id === "string" ? message.id.slice(0, 80) : `${id}-${index}`, text: message.text.trim().slice(0, MAX_CHAT_MESSAGE_LENGTH), mine: message.mine }];
+        if (!message || typeof message.text !== "string" || typeof message.mine !== "boolean") return [];
+        const attachments = normalizeChatAttachments(message.attachments);
+        if (!message.text.trim() && !attachments.length) return [];
+        return [{ id: typeof message.id === "string" ? message.id.slice(0, 80) : `${id}-${index}`, text: message.text.trim().slice(0, MAX_CHAT_MESSAGE_LENGTH), mine: message.mine, ...(attachments.length ? { attachments } : {}) }];
       });
       if (!messages.length) continue;
       const exchangedReplies = messages.some(message => message.mine) && messages.some(message => !message.mine);
@@ -61,6 +64,7 @@ export function useConversations() {
 function readConversations() { return parseConversations(readBrowserValue(CHAT_KEY)); }
 function messageId() { return globalThis.crypto?.randomUUID?.() ?? `message-${Date.now()}-${Math.random().toString(36).slice(2)}`; }
 const storageError: Result = { ok: false, error: "Pesan belum bisa disimpan. Coba lagi, ya." };
+const sendingAttachments = new Set<string>();
 
 export function sendOpeningRequest(studentId: string, text: string): Result {
   const message = text.trim();
@@ -83,12 +87,42 @@ export function simulateIncomingReply(studentId: string, text: string): Result {
   return writeBrowserValue(CHAT_KEY, JSON.stringify({ ...conversations, [studentId]: { ...entry, status: "active", messages: [...entry.messages, { id: messageId(), text: message, mine: false }], updatedAt: new Date().toISOString() } })) ? { ok: true } : storageError;
 }
 
-export function sendChatMessage(studentId: string, text: string): Result {
+export function sendChatMessage(studentId: string, text: string, files: ChatAttachment[] = []): Result {
   const conversations = readConversations();
   const entry = conversations[studentId];
   if (!entry || entry.status === "declined" || (entry.status === "pending" && entry.direction === "outgoing")) return { ok: false, error: "Tunggu balasan sebelum mengirim pesan lagi." };
   const message = text.trim();
-  if (!message || message.length > MAX_CHAT_MESSAGE_LENGTH) return { ok: false, error: `Pesan maksimal ${MAX_CHAT_MESSAGE_LENGTH} karakter.` };
+  const attachments = normalizeChatAttachments(files);
+  if (files.length > MAX_CHAT_ATTACHMENTS || attachments.length !== files.length) return { ok: false, error: "Lampiran tidak valid. Pilih ulang file, ya." };
+  if ((!message && !attachments.length) || message.length > MAX_CHAT_MESSAGE_LENGTH) return { ok: false, error: `Isi pesan atau pilih lampiran. Pesan maksimal ${MAX_CHAT_MESSAGE_LENGTH} karakter.` };
   if (entry.messages.length >= 200) return { ok: false, error: "Percakapan demo sudah penuh." };
-  return writeBrowserValue(CHAT_KEY, JSON.stringify({ ...conversations, [studentId]: { ...entry, status: "active", messages: [...entry.messages, { id: messageId(), text: message, mine: true }], updatedAt: new Date().toISOString() } })) ? { ok: true } : storageError;
+  return writeBrowserValue(CHAT_KEY, JSON.stringify({ ...conversations, [studentId]: { ...entry, status: "active", messages: [...entry.messages, { id: messageId(), text: message, mine: true, ...(attachments.length ? { attachments } : {}) }], updatedAt: new Date().toISOString() } })) ? { ok: true } : storageError;
+}
+
+export async function sendChatAttachmentMessage(studentId: string, text: string, files: PreparedChatAttachment[]): Promise<Result> {
+  if (!files.length) return sendChatMessage(studentId, text);
+  if (sendingAttachments.has(studentId)) return { ok: false, error: "Lampiran sedang dikirim. Tunggu sebentar, ya." };
+  const entry = readConversations()[studentId];
+  if (!entry || entry.status === "declined" || (entry.status === "pending" && entry.direction === "outgoing")) return { ok: false, error: "Tunggu balasan sebelum mengirim pesan lagi." };
+  if (text.trim().length > MAX_CHAT_MESSAGE_LENGTH || entry.messages.length >= 200) return { ok: false, error: "Pesan terlalu panjang atau percakapan demo sudah penuh." };
+  const attachments = normalizeChatAttachments(files.map(file => file.attachment));
+  if (files.length > MAX_CHAT_ATTACHMENTS || attachments.length !== files.length || files.some(file => !(file.blob instanceof Blob) || file.blob.size !== file.attachment.size || file.blob.type !== file.attachment.type)) return { ok: false, error: "Lampiran tidak valid. Pilih ulang file, ya." };
+  sendingAttachments.add(studentId);
+  try {
+    // Store binary files first; messages retain only small, backend-ready metadata.
+    await saveChatAttachmentFiles(files);
+    const result = sendChatMessage(studentId, text, attachments);
+    if (!result.ok) await removeChatAttachmentFiles(attachments.map(file => file.id)).catch(() => {});
+    return result;
+  } catch {
+    return { ok: false, error: "Lampiran belum bisa disimpan. Periksa ruang penyimpanan browser, lalu coba lagi." };
+  } finally {
+    sendingAttachments.delete(studentId);
+  }
+}
+
+export function getChatMessagePreview(message: ChatMessage) {
+  if (message.text) return message.text;
+  const files = message.attachments ?? [];
+  return files.length > 1 ? `${files.length} lampiran` : files[0]?.kind === "image" ? "Foto" : files[0]?.name ?? "Lampiran";
 }
