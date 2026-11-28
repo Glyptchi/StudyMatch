@@ -5,7 +5,12 @@ import { useRouter } from "next/navigation";
 import { BookOpen, ChevronDown, GraduationCap, Heart, Sparkles, Target, UserRound } from "lucide-react";
 import { saveProfile, useProfile } from "@/lib/browser-store";
 import { ProfileChoices as Choices } from "@/components/profile-choices";
-import { educationLevels, getAge, hobbyOptions as interests, purposeOptions, subjectOptions as subjects } from "@/lib/profile-data";
+import { educationLevels, getAge, hobbyOptions as interests, purposeOptions, subjectOptions as subjects, type Profile } from "@/lib/profile-data";
+
+type OnboardingForm = Pick<Profile, "name" | "birthDate" | "education" | "school" | "major" | "purposes" | "hobbies" | "skills" | "goals">;
+const initialForm: OnboardingForm = {
+  name: "", birthDate: "", education: "", school: "", major: "", purposes: [], hobbies: [], skills: [], goals: [],
+};
 
 const steps = [
   { label: "Data diri", title: "Kenalan dulu, yuk!", description: "Mulai dari hal sederhana. Kamu ingin dipanggil siapa?", icon: UserRound },
@@ -23,19 +28,16 @@ export default function OnboardingPage() {
   const headingRef = useRef<HTMLHeadingElement>(null);
   const [step, setStep] = useState(0);
   const [today, setToday] = useState("");
-  const [name, setName] = useState("");
-  const [birthDate, setBirthDate] = useState("");
-  const [education, setEducation] = useState("");
-  const [school, setSchool] = useState("");
-  const [major, setMajor] = useState("");
-  const [purposes, setPurposes] = useState<string[]>([]);
-  const [hobbies, setHobbies] = useState<string[]>([]);
-  const [skills, setSkills] = useState<string[]>([]);
-  const [goals, setGoals] = useState<string[]>([]);
+  const [form, setForm] = useState<OnboardingForm>(initialForm);
   const [error, setError] = useState("");
   const current = steps[step];
   const Icon = current.icon;
-  const age = getAge(birthDate, today);
+  const age = getAge(form.birthDate, today);
+
+  function updateForm<K extends keyof OnboardingForm>(field: K, value: OnboardingForm[K]) {
+    setForm(current => ({ ...current, [field]: value }));
+    setError("");
+  }
 
   useEffect(() => {
     const date = new Date();
@@ -49,7 +51,7 @@ export default function OnboardingPage() {
 
   function next(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (step === 0 && !name.trim()) {
+    if (step === 0 && !form.name.trim()) {
       setError("Isi nama panggilanmu dulu, ya.");
       return;
     }
@@ -59,7 +61,7 @@ export default function OnboardingPage() {
     }
     setError("");
     if (step === steps.length - 1) {
-      if (!saveProfile({ ...profile, name, birthDate, education, school, major, purposes, hobbies, skills, goals })) {
+      if (!saveProfile({ ...profile, ...form })) {
         setError("Profil belum bisa disimpan di browser. Coba lagi, ya.");
         return;
       }
@@ -92,11 +94,11 @@ export default function OnboardingPage() {
             <div className="space-y-5">
               <div>
                 <label htmlFor="name" className="mb-2 block text-sm font-semibold">Nama panggilan</label>
-                <input id="name" name="name" value={name} onChange={event => { setName(event.target.value); setError(""); }} required maxLength={60} autoComplete="given-name" placeholder="Contoh: Alex" className={inputClass} />
+                <input id="name" name="name" value={form.name} onChange={event => updateForm("name", event.target.value)} required maxLength={60} autoComplete="given-name" placeholder="Contoh: Alex" className={inputClass} />
               </div>
               <div>
                 <label htmlFor="birth-date" className="mb-2 block text-sm font-semibold">Tanggal lahir</label>
-                <input id="birth-date" name="birthDate" type="date" value={birthDate} onChange={event => { setBirthDate(event.target.value); setError(""); }} required min="1900-01-01" max={today || undefined} autoComplete="bday" aria-describedby="age-hint" className={inputClass} />
+                <input id="birth-date" name="birthDate" type="date" value={form.birthDate} onChange={event => updateForm("birthDate", event.target.value)} required min="1900-01-01" max={today || undefined} autoComplete="bday" aria-describedby="age-hint" className={inputClass} />
               </div>
               <div className="flex items-center justify-between rounded-2xl bg-background px-4 py-3">
                 <p className="text-sm text-muted-foreground">Umur kamu</p>
@@ -111,7 +113,7 @@ export default function OnboardingPage() {
               <div>
                 <label htmlFor="education" className="mb-2 block text-sm font-semibold">Jenjang pendidikan</label>
                 <div className="relative">
-                  <select id="education" name="education" value={education} onChange={event => setEducation(event.target.value)} required className={`${inputClass} appearance-none pr-10`}>
+                  <select id="education" name="education" value={form.education} onChange={event => updateForm("education", event.target.value)} required className={`${inputClass} appearance-none pr-10`}>
                     <option value="" disabled>Pilih jenjangmu</option>
                     {educationLevels.map(level => <option key={level} value={level}>{level}</option>)}
                   </select>
@@ -120,19 +122,19 @@ export default function OnboardingPage() {
               </div>
               <div>
                 <label htmlFor="school" className="mb-2 block text-sm font-semibold">Sekolah / kampus <span className="font-normal text-muted-foreground">(opsional)</span></label>
-                <input id="school" name="school" value={school} onChange={event => setSchool(event.target.value)} maxLength={120} autoComplete="organization" placeholder="Nama tempat belajarmu" className={inputClass} />
+                <input id="school" name="school" value={form.school} onChange={event => updateForm("school", event.target.value)} maxLength={120} autoComplete="organization" placeholder="Nama tempat belajarmu" className={inputClass} />
               </div>
               <div>
                 <label htmlFor="major" className="mb-2 block text-sm font-semibold">Jurusan <span className="font-normal text-muted-foreground">(opsional)</span></label>
-                <input id="major" name="major" value={major} onChange={event => setMajor(event.target.value)} maxLength={100} placeholder="Contoh: Informatika" className={inputClass} />
+                <input id="major" name="major" value={form.major} onChange={event => updateForm("major", event.target.value)} maxLength={100} placeholder="Contoh: Informatika" className={inputClass} />
               </div>
             </div>
           )}
 
-          {step === 2 && <Choices hideLabel label="Tujuan di StudyMatch" name="purposes" options={purposeOptions} selected={purposes} onChange={setPurposes} />}
-          {step === 3 && <Choices hideLabel label="Hobi dan minat" name="hobbies" options={interests} selected={hobbies} onChange={setHobbies} />}
-          {step === 4 && <Choices hideLabel label="Ilmu yang dikuasai" name="skills" options={subjects} selected={skills} onChange={setSkills} />}
-          {step === 5 && <Choices hideLabel label="Ilmu yang ingin dipelajari" name="goals" options={subjects} selected={goals} onChange={setGoals} />}
+          {step === 2 && <Choices hideLabel label="Tujuan di StudyMatch" name="purposes" options={purposeOptions} selected={form.purposes} onChange={values => updateForm("purposes", values)} />}
+          {step === 3 && <Choices hideLabel label="Hobi dan minat" name="hobbies" options={interests} selected={form.hobbies} onChange={values => updateForm("hobbies", values)} />}
+          {step === 4 && <Choices hideLabel label="Ilmu yang dikuasai" name="skills" options={subjects} selected={form.skills} onChange={values => updateForm("skills", values)} />}
+          {step === 5 && <Choices hideLabel label="Ilmu yang ingin dipelajari" name="goals" options={subjects} selected={form.goals} onChange={values => updateForm("goals", values)} />}
           {error && <p role="alert" className="mt-4 text-sm text-red-600">{error}</p>}
         </div>
 

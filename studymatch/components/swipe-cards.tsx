@@ -14,16 +14,16 @@ const BUTTON_BACKGROUND = "rgba(0, 0, 0, 0.2)";
 
 type SwipeDeckControls = { choose: (liked: boolean) => void; focus: () => void; openDetails: () => void };
 
-function SwipeDeck({ student, nextStudent, onDecision, onBusyChange, onOpenDetails, progress, ref }: {
+function SwipeDeck({ student, nextStudent, isLeaving, onDecision, onBusyChange, onOpenDetails, progress, ref }: {
   student: Student;
   nextStudent: Student;
+  isLeaving: boolean;
   onDecision: (liked: boolean, restoreFocus: boolean) => void;
   onBusyChange: (busy: boolean) => void;
   onOpenDetails: () => void;
   progress: MotionValue<number>;
   ref: Ref<SwipeDeckControls>;
 }) {
-  const [isLeaving, setIsLeaving] = useState(false);
   const cardRef = useRef<HTMLElement>(null);
   const animationRef = useRef<AnimationPlaybackControls | null>(null);
   const busyRef = useRef(false);
@@ -76,7 +76,6 @@ function SwipeDeck({ student, nextStudent, onDecision, onBusyChange, onOpenDetai
     if (busyRef.current) return;
     busyRef.current = true;
     const restoreFocus = document.activeElement === cardRef.current;
-    setIsLeaving(true);
     onBusyChange(true);
     animationRef.current?.stop();
 
@@ -198,7 +197,7 @@ export function SwipeCards() {
 
   return (
     <div className="relative isolate mx-auto flex min-h-0 w-full max-w-[480px] flex-1 flex-col overflow-hidden bg-[#12312d] lg:rounded-3xl">
-      <SwipeDeck key={student.id} ref={deckRef} student={student} nextStudent={students[(index + 1) % students.length]} onDecision={handleDecision} onBusyChange={setIsLeaving} onOpenDetails={() => setDetailsOpen(true)} progress={progress} />
+      <SwipeDeck key={student.id} ref={deckRef} student={student} nextStudent={students[(index + 1) % students.length]} isLeaving={isLeaving} onDecision={handleDecision} onBusyChange={setIsLeaving} onOpenDetails={() => setDetailsOpen(true)} progress={progress} />
       <div className="pointer-events-none absolute inset-x-0 top-0 z-20 h-28 bg-linear-to-b from-[#12312d]/60 to-transparent" aria-hidden="true" />
       <div className="absolute inset-x-0 top-0 z-20 flex items-center justify-between px-6 py-5 text-white">
         <Link href="/" className="text-xl font-bold tracking-tight lg:hidden">StudyMatch<span className="text-accent">.</span></Link>

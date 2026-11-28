@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type TouchEvent } from "react";
+import { useRef, useState, type TouchEvent } from "react";
 import Image from "next/image";
 import { Dialog } from "@base-ui/react/dialog";
 import { X } from "lucide-react";
@@ -8,15 +8,16 @@ import type { ProfileStory } from "@/lib/profile-data";
 
 export function ProfileGallery({ stories }: { stories: ProfileStory[] }) {
   const [active, setActive] = useState<number | null>(null);
-  const [touch, setTouch] = useState<{ x: number; y: number } | null>(null);
+  const touchStartRef = useRef<{ x: number; y: number } | null>(null);
   const story = active === null ? null : stories[active];
   function move(direction: number) {
     setActive(current => current === null ? null : Math.max(0, Math.min(stories.length - 1, current + direction)));
   }
   function finishTouch(event: TouchEvent<HTMLDivElement>) {
     const point = event.changedTouches[0];
+    const touch = touchStartRef.current;
     if (touch && point && Math.abs(point.clientX - touch.x) > 50 && Math.abs(point.clientX - touch.x) > Math.abs(point.clientY - touch.y) * 1.3) move(point.clientX < touch.x ? 1 : -1);
-    setTouch(null);
+    touchStartRef.current = null;
   }
 
   return (
@@ -39,7 +40,7 @@ export function ProfileGallery({ stories }: { stories: ProfileStory[] }) {
               <div className="min-w-0"><p className="text-xs font-medium text-white/70">{story?.category}</p><Dialog.Title className="mt-1 text-lg font-semibold wrap-anywhere">{story?.title}</Dialog.Title></div>
               <Dialog.Close aria-label="Tutup foto" className="flex size-11 shrink-0 items-center justify-center rounded-full bg-white/15 hover:bg-white/25"><X size={22} aria-hidden="true" /></Dialog.Close>
             </div>
-            <div onTouchStart={event => setTouch(event.touches.length === 1 ? { x: event.touches[0].clientX, y: event.touches[0].clientY } : null)} onTouchEnd={finishTouch} onTouchCancel={() => setTouch(null)} className="relative min-h-0 flex-1" style={{ touchAction: "pan-y pinch-zoom" }}>
+            <div onTouchStart={event => { touchStartRef.current = event.touches.length === 1 ? { x: event.touches[0].clientX, y: event.touches[0].clientY } : null; }} onTouchEnd={finishTouch} onTouchCancel={() => { touchStartRef.current = null; }} className="relative min-h-0 flex-1" style={{ touchAction: "pan-y pinch-zoom" }}>
               {story && <Image src={story.photo} alt={story.title} fill sizes="(min-width: 900px) 900px, 100vw" unoptimized className="object-contain" />}
             </div>
             <Dialog.Description className="max-h-28 shrink-0 overflow-y-auto text-sm leading-relaxed text-white/90 whitespace-pre-wrap wrap-anywhere">{story?.caption || "Belum ada keterangan tambahan."}</Dialog.Description>
