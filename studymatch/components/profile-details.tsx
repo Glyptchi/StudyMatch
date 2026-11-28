@@ -42,15 +42,15 @@ export function ProfileDetails({ profile, open, onOpenChange, returnFocusRef, ac
               <Dialog.Close aria-label="Tutup detail profil" className="flex size-11 shrink-0 items-center justify-center rounded-full bg-muted hover:bg-secondary"><X size={21} aria-hidden="true" /></Dialog.Close>
             </div>
           </div>
-          <div data-profile-details-scroll className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 pb-6" style={{ touchAction: "pan-y pinch-zoom" }}>
+          <div data-profile-details-scroll className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-6 pb-6">
             <div className="divide-y divide-border">
               <section className="py-6"><h3 className="mb-3 text-base font-semibold">Tentang aku</h3><p className="text-base leading-relaxed whitespace-pre-wrap wrap-anywhere">{profile.bio || "Belum ada cerita singkat yang dibagikan."}</p></section>
               <section className="py-6"><h3 className="mb-4 flex items-center gap-2 text-base font-semibold"><GraduationCap size={20} className="text-primary" aria-hidden="true" />Pendidikan</h3><dl className="space-y-3">{[["Jenjang", profile.education], ["Sekolah / kampus", profile.school], ["Jurusan", profile.major]].map(([label, value]) => <div key={label}><dt className="text-sm text-muted-foreground">{label}</dt><dd className="mt-1 text-base font-medium wrap-anywhere">{value || "Belum diisi"}</dd></div>)}</dl></section>
+              <section className="py-6"><h3 className="mb-2 text-base font-semibold">Cerita & pencapaian</h3><p className="mb-5 text-sm leading-relaxed text-muted-foreground">Pengalaman, karya, dan momen dalam perjalanan belajarku.</p><ProfileGallery stories={profile.stories} /></section>
               <Tags title="Tujuan di StudyMatch" items={profile.purposes} />
               <Tags title="Hobi & minat" items={profile.hobbies} />
               <Tags title="Yang bisa aku bantu" items={profile.skills} />
               <Tags title="Ingin belajar" items={profile.goals} />
-              <section className="py-6"><h3 className="mb-2 text-base font-semibold">Cerita & pencapaian</h3><p className="mb-5 text-sm leading-relaxed text-muted-foreground">Pengalaman, karya, dan momen dalam perjalanan belajarku.</p><ProfileGallery stories={profile.stories} /></section>
             </div>
           </div>
           {actions && <div className="shrink-0 border-t border-border bg-card px-6 pt-4 pb-[max(1rem,env(safe-area-inset-bottom))]">{actions}</div>}

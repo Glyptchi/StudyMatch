@@ -22,12 +22,14 @@ export function ProfileGallery({ stories }: { stories: ProfileStory[] }) {
 
   return (
     <>
-      {stories.length ? <div className="grid grid-cols-2 gap-4">
+      {stories.length ? <div role="region" aria-label="Galeri cerita dan pencapaian" tabIndex={0} className="flex snap-x snap-mandatory gap-0 overflow-x-auto overscroll-x-contain rounded-2xl [scrollbar-width:none] [&::-webkit-scrollbar]:hidden focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary">
         {stories.map((item, index) => (
-          <button key={item.id} type="button" onClick={() => setActive(index)} aria-label={`Lihat foto: ${item.title}`} className="min-w-0 text-left focus-visible:rounded-2xl focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary">
-            <div className="relative aspect-square overflow-hidden rounded-2xl bg-muted"><Image src={item.photo} alt={item.title} fill sizes="(min-width: 640px) 260px, 45vw" unoptimized className="object-cover transition-transform duration-200 hover:scale-105 motion-reduce:transition-none" /></div>
-            <p className="mt-3 text-xs font-semibold tracking-wide text-primary uppercase">{item.category}</p>
-            <h4 className="mt-1 text-sm leading-snug font-semibold wrap-anywhere">{item.title}</h4>
+          <button key={item.id} type="button" onClick={() => setActive(index)} aria-label={`Lihat foto: ${item.title}`} className="relative h-[160px] w-[180px] max-w-[180px] flex-none snap-start overflow-hidden bg-muted text-left focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-primary sm:h-[170px]">
+            <Image src={item.photo} alt={item.title} fill sizes="180px" unoptimized draggable={false} className="object-cover" />
+            <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-linear-to-t from-black/80 to-transparent px-4 pt-12 pb-4 text-white">
+              <p className="text-xs font-semibold tracking-wide text-white/80 uppercase">{item.category}</p>
+              <h4 className="mt-1 text-sm leading-snug font-semibold wrap-anywhere">{item.title}</h4>
+            </div>
           </button>
         ))}
       </div> : <p className="text-sm leading-relaxed text-muted-foreground">Belum ada cerita atau pencapaian yang dibagikan.</p>}
