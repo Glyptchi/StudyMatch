@@ -8,7 +8,6 @@ import type { EducationValue } from "@/lib/education-options";
 import { ProfileChoices } from "@/components/profile-choices";
 import { ProfileStoriesEditor } from "@/components/profile-stories-editor";
 import { ProfileMainPhotoEditor } from "@/components/profile-main-photo-editor";
-import { ProfilePreview } from "@/components/profile-preview";
 import { saveProfile, useProfile } from "@/lib/browser-store";
 import { hobbyOptions, purposeOptions, subjectOptions, type Profile } from "@/lib/profile-data";
 
@@ -23,12 +22,6 @@ function ProfileEditor({ profile }: { profile: Profile }) {
     schoolId: profile.schoolId, major: profile.major, majorId: profile.majorId, purposes: profile.purposes, hobbies: profile.hobbies, skills: profile.skills, goals: profile.goals,
   }));
   const [error, setError] = useState("");
-  const [tab, setTab] = useState<"edit" | "preview">(() => typeof window !== "undefined" && window.location.hash === "#preview" ? "preview" : "edit");
-  function changeTab(next: "edit" | "preview", section: string = next) {
-    setTab(next);
-    window.history.replaceState(window.history.state, "", `#${section}`);
-    if (section !== next) requestAnimationFrame(() => document.getElementById(section)?.scrollIntoView({ block: "start" }));
-  }
   function update<K extends keyof ProfileFields>(field: K, value: ProfileFields[K]) {
     setDraft(current => ({ ...current, [field]: value }));
     setError("");
@@ -36,8 +29,8 @@ function ProfileEditor({ profile }: { profile: Profile }) {
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!draft.name.trim()) {
-      changeTab("edit");
       setError("Isi namamu dulu, ya.");
+      document.getElementById("name")?.focus();
       return;
     }
     if (!saveProfile({ ...profile, ...draft })) {
@@ -48,13 +41,8 @@ function ProfileEditor({ profile }: { profile: Profile }) {
   }
 
   return (
-    <>
-      <div role="tablist" aria-label="Tampilan edit profil" className="mb-6 grid grid-cols-2 border-b border-border">
-        <button id="profile-tab-edit" type="button" role="tab" aria-selected={tab === "edit"} aria-controls="profile-edit-panel" onClick={() => changeTab("edit")} className={`min-h-12 border-b-2 text-base font-semibold ${tab === "edit" ? "border-primary text-primary" : "border-transparent text-muted-foreground"}`}>Edit</button>
-        <button id="profile-tab-preview" type="button" role="tab" aria-selected={tab === "preview"} aria-controls="profile-preview-panel" onClick={() => changeTab("preview")} className={`min-h-12 border-b-2 text-base font-semibold ${tab === "preview" ? "border-primary text-primary" : "border-transparent text-muted-foreground"}`}>Pratinjau</button>
-      </div>
-      <form id="edit-profile-form" onSubmit={submit} noValidate className="relative" aria-labelledby="edit-profile-title">
-      <div id="profile-edit-panel" role="tabpanel" aria-labelledby="profile-tab-edit" hidden={tab !== "edit"} className="divide-y divide-border">
+    <form id="edit-profile-form" onSubmit={submit} noValidate className="relative" aria-labelledby="edit-profile-title">
+      <div className="divide-y divide-border">
         <ProfileMainPhotoEditor photo={profile.photo} storyCount={profile.stories.length} />
         <ProfileStoriesEditor stories={profile.stories} />
         <section className="space-y-5 py-7">
@@ -77,7 +65,6 @@ function ProfileEditor({ profile }: { profile: Profile }) {
         <section className="py-7"><ProfileChoices label="Yang bisa aku bantu" name="skills" options={subjectOptions} selected={draft.skills} onChange={values => update("skills", values)} /></section>
         <section className="py-7"><ProfileChoices label="Ingin belajar" name="goals" options={subjectOptions} selected={draft.goals} onChange={values => update("goals", values)} /></section>
       </div>
-      <div id="profile-preview-panel" role="tabpanel" aria-labelledby="profile-tab-preview" hidden={tab !== "preview"} className="pb-7"><ProfilePreview profile={{ ...profile, ...draft }} onEditPhoto={() => changeTab("edit", "photo")} /></div>
       <div className="border-t border-border bg-card pt-4 pb-2">
         {error && <p role="alert" className="mb-3 text-sm text-destructive">{error}</p>}
         <div className="flex gap-3">
@@ -86,7 +73,6 @@ function ProfileEditor({ profile }: { profile: Profile }) {
         </div>
       </div>
     </form>
-    </>
   );
 }
 
