@@ -2,17 +2,18 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
-import { BookOpen, ChevronDown, GraduationCap, Heart, Sparkles, UserRound } from "lucide-react";
+import { BookOpen, ChevronDown, GraduationCap, Heart, Sparkles, Target, UserRound } from "lucide-react";
 import { saveProfile, useProfile } from "@/lib/browser-store";
 import { ProfileChoices as Choices } from "@/components/profile-choices";
-import { educationLevels, getAge, hobbyOptions as interests, subjectOptions as subjects } from "@/lib/profile-data";
+import { educationLevels, getAge, hobbyOptions as interests, purposeOptions, subjectOptions as subjects } from "@/lib/profile-data";
 
 const steps = [
   { label: "Data diri", title: "Kenalan dulu, yuk!", description: "Mulai dari hal sederhana. Kamu ingin dipanggil siapa?", icon: UserRound },
   { label: "Pendidikan", title: "Lagi belajar di mana?", description: "Ceritakan sedikit tentang perjalanan pendidikanmu.", icon: GraduationCap },
+  { label: "Tujuan bergabung", title: "Tujuanmu di sini apa?", description: "Temukan teman yang sejalan dengan tujuanmu di StudyMatch.", icon: Target },
   { label: "Hobi & minat", title: "Apa yang kamu suka?", description: "Teman belajar juga bisa berawal dari hobi yang sama.", icon: Heart },
   { label: "Kemampuan", title: "Kamu jago apa?", description: "Nggak harus ahli. Pilih hal yang sudah cukup kamu pahami.", icon: Sparkles },
-  { label: "Tujuan belajar", title: "Mau belajar apa?", description: "Pilih hal yang ingin kamu pelajari bareng teman barumu.", icon: BookOpen },
+  { label: "Minat belajar", title: "Mau belajar apa?", description: "Pilih hal yang ingin kamu pelajari bareng teman barumu.", icon: BookOpen },
 ];
 const inputClass = "min-h-12 w-full min-w-0 rounded-2xl border border-input bg-card px-4 py-3 text-base text-foreground outline-none transition-colors placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/15";
 
@@ -27,6 +28,7 @@ export default function OnboardingPage() {
   const [education, setEducation] = useState("");
   const [school, setSchool] = useState("");
   const [major, setMajor] = useState("");
+  const [purposes, setPurposes] = useState<string[]>([]);
   const [hobbies, setHobbies] = useState<string[]>([]);
   const [skills, setSkills] = useState<string[]>([]);
   const [goals, setGoals] = useState<string[]>([]);
@@ -57,7 +59,7 @@ export default function OnboardingPage() {
     }
     setError("");
     if (step === steps.length - 1) {
-      if (!saveProfile({ ...profile, name, birthDate, education, school, major, hobbies, skills, goals })) {
+      if (!saveProfile({ ...profile, name, birthDate, education, school, major, purposes, hobbies, skills, goals })) {
         setError("Profil belum bisa disimpan di browser. Coba lagi, ya.");
         return;
       }
@@ -127,9 +129,10 @@ export default function OnboardingPage() {
             </div>
           )}
 
-          {step === 2 && <Choices hideLabel label="Hobi dan minat" name="hobbies" options={interests} selected={hobbies} onChange={setHobbies} />}
-          {step === 3 && <Choices hideLabel label="Ilmu yang dikuasai" name="skills" options={subjects} selected={skills} onChange={setSkills} />}
-          {step === 4 && <Choices hideLabel label="Ilmu yang ingin dipelajari" name="goals" options={subjects} selected={goals} onChange={setGoals} />}
+          {step === 2 && <Choices hideLabel label="Tujuan di StudyMatch" name="purposes" options={purposeOptions} selected={purposes} onChange={setPurposes} />}
+          {step === 3 && <Choices hideLabel label="Hobi dan minat" name="hobbies" options={interests} selected={hobbies} onChange={setHobbies} />}
+          {step === 4 && <Choices hideLabel label="Ilmu yang dikuasai" name="skills" options={subjects} selected={skills} onChange={setSkills} />}
+          {step === 5 && <Choices hideLabel label="Ilmu yang ingin dipelajari" name="goals" options={subjects} selected={goals} onChange={setGoals} />}
           {error && <p role="alert" className="mt-4 text-sm text-red-600">{error}</p>}
         </div>
 

@@ -63,6 +63,7 @@ export default function ProfilPage() {
                 </dl>
               ) : <Link href="/profil/edit#education" className="inline-flex min-h-11 items-center text-sm text-primary underline underline-offset-4">Tambahkan pendidikanmu</Link>}
             </section>
+            <ProfileInterests title="Tujuan di StudyMatch" items={profile.purposes} emptyText="Tambahkan tujuanmu di StudyMatch" section="purposes" />
             <ProfileInterests title="Hobi & minat" items={profile.hobbies} emptyText="Tambahkan hal yang kamu suka" section="hobbies" />
             <ProfileInterests title="Yang bisa aku bantu" items={profile.skills} emptyText="Tambahkan kemampuanmu" section="skills" />
             <ProfileInterests title="Ingin belajar" items={profile.goals} emptyText="Tambahkan minat belajarmu" section="goals" />

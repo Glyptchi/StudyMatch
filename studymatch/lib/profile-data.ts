@@ -1,6 +1,10 @@
 export const hobbyOptions = ["Teknologi", "Desain", "Musik", "Film", "Membaca", "Gaming", "Olahraga", "Fotografi", "Menulis", "Bisnis", "Bahasa", "Traveling"];
 export const subjectOptions = ["React", "Python", "UI/UX", "Matematika", "Bahasa Inggris", "Public Speaking", "Menulis", "Data Science", "Bisnis", "Desain Grafis"];
 export const educationLevels = ["SMP / sederajat", "SMA / SMK / sederajat", "Diploma", "S1", "S2", "S3", "Belajar mandiri"];
+export const purposeOptions = [
+  "Lomba & kompetisi", "Belajar akademik", "Persiapan ujian", "Projek kolaborasi",
+  "Partner belajar", "Networking", "Persiapan karier", "Berbagi ilmu", "Skripsi & riset",
+];
 
 export type Profile = {
   name: string;
@@ -9,13 +13,14 @@ export type Profile = {
   education: string;
   school: string;
   major: string;
+  purposes: string[];
   hobbies: string[];
   skills: string[];
   goals: string[];
 };
 
 export const emptyProfile: Profile = {
-  name: "", birthDate: "", bio: "", education: "", school: "", major: "", hobbies: [], skills: [], goals: [],
+  name: "", birthDate: "", bio: "", education: "", school: "", major: "", purposes: [], hobbies: [], skills: [], goals: [],
 };
 
 export function getAge(birthDate: string, today: string) {

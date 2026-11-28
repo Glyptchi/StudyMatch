@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { ChevronDown } from "lucide-react";
 import { ProfileChoices } from "@/components/profile-choices";
 import { saveProfile, useProfile } from "@/lib/browser-store";
-import { educationLevels, hobbyOptions, subjectOptions, type Profile } from "@/lib/profile-data";
+import { educationLevels, hobbyOptions, purposeOptions, subjectOptions, type Profile } from "@/lib/profile-data";
 
 const inputClass = "min-h-12 w-full min-w-0 rounded-2xl border border-input bg-card px-4 py-3 text-base outline-none placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/15";
 
@@ -62,6 +62,7 @@ function ProfileEditor({ profile }: { profile: Profile }) {
             <div><label htmlFor="major" className="mb-2 block text-sm font-semibold">Jurusan</label><input id="major" name="major" value={draft.major} onChange={event => update("major", event.target.value)} maxLength={100} placeholder="Contoh: Informatika" className={inputClass} /></div>
           </div>
         </section>
+        <section className="py-7"><ProfileChoices label="Tujuan di StudyMatch" name="purposes" options={purposeOptions} selected={draft.purposes} onChange={values => update("purposes", values)} /></section>
         <section className="py-7"><ProfileChoices label="Hobi & minat" name="hobbies" options={hobbyOptions} selected={draft.hobbies} onChange={values => update("hobbies", values)} /></section>
         <section className="py-7"><ProfileChoices label="Yang bisa aku bantu" name="skills" options={subjectOptions} selected={draft.skills} onChange={values => update("skills", values)} /></section>
         <section className="py-7"><ProfileChoices label="Ingin belajar" name="goals" options={subjectOptions} selected={draft.goals} onChange={values => update("goals", values)} /></section>

@@ -2,7 +2,7 @@
 
 import { useSyncExternalStore } from "react";
 import { students } from "@/lib/dummy-data";
-import { educationLevels, emptyProfile, hobbyOptions, subjectOptions, type Profile } from "@/lib/profile-data";
+import { educationLevels, emptyProfile, hobbyOptions, purposeOptions, subjectOptions, type Profile } from "@/lib/profile-data";
 
 const PROFILE_KEY = "studymatch.profile.v1";
 const PROFILE_NAME_KEY = "studymatch.profile-name.v1";
@@ -95,6 +95,7 @@ function parseProfile(value: string | null, legacyName: string | null): Profile 
     education: typeof data.education === "string" && educationLevels.includes(data.education) ? data.education : "",
     school: text(data.school, 120),
     major: text(data.major, 100),
+    purposes: choices(data.purposes, purposeOptions),
     hobbies: choices(data.hobbies, hobbyOptions),
     skills: choices(data.skills, subjectOptions),
     goals: choices(data.goals, subjectOptions),
