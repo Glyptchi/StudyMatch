@@ -2,6 +2,8 @@ import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
   devIndicators: false,
+  // Allow the laptop's LAN address when testing the app from a phone.
+  allowedDevOrigins: ["192.168.100.44"],
   async redirects() {
     return [{ source: "/like", destination: "/interests", permanent: false }];
   },
