@@ -1,8 +1,8 @@
 "use client";
 
-import Link from "next/link";
+import Link, { useLinkStatus } from "next/link";
 import { usePathname } from "next/navigation";
-import { Compass, Layers, MessageCircle, UserRound, UserRoundPlus } from "lucide-react";
+import { Compass, Layers, LoaderCircle, MessageCircle, UserRound, UserRoundPlus, type LucideIcon } from "lucide-react";
 import { connectionCopy } from "@/lib/connection-copy";
 
 const links = [
@@ -13,6 +13,11 @@ const links = [
   { href: "/profil", label: "Profil", icon: UserRound },
 ];
 
+function NavigationIcon({ icon: Icon, label }: { icon: LucideIcon; label: string }) {
+  const { pending } = useLinkStatus();
+  return pending ? <><LoaderCircle data-navigation-loading size={20} aria-hidden="true" className="motion-safe:animate-spin" /><span role="status" className="sr-only">Memuat {label}…</span></> : <Icon size={20} aria-hidden="true" />;
+}
+
 export function AppNavigation() {
   const pathname = usePathname();
   return (
@@ -22,7 +27,7 @@ export function AppNavigation() {
         {links.map(({ href, label, icon: Icon }) => (
           <Link key={href} href={href} aria-current={pathname === href || pathname.startsWith(`${href}/`) ? "page" : undefined}
             className={`flex min-h-12 flex-col items-center justify-center gap-1 rounded-2xl py-2 text-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-primary lg:flex-row lg:justify-start lg:gap-3 lg:px-4 lg:py-3 ${pathname === href || pathname.startsWith(`${href}/`) ? "bg-secondary text-secondary-foreground" : "text-muted-foreground hover:bg-muted hover:text-foreground"}`}>
-            <Icon size={20} aria-hidden="true" />{label}
+            <NavigationIcon icon={Icon} label={label} />{label}
           </Link>
         ))}
       </div>

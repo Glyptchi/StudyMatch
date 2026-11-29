@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { EducationFields } from "@/components/education-fields";
 import type { EducationValue } from "@/lib/education-options";
+import { LoadingState } from "@/components/loading-state";
 import { ProfileChoices } from "@/components/profile-choices";
 import { ProfileStoriesEditor } from "@/components/profile-stories-editor";
 import { ProfileMainPhotoEditor } from "@/components/profile-main-photo-editor";
@@ -84,7 +85,7 @@ export default function EditProfilPage() {
         <h1 id="edit-profile-title" className="text-2xl font-bold tracking-tight lg:text-3xl">Edit profil</h1>
         <button type="submit" form="edit-profile-form" disabled={!isReady} className="min-h-11 px-3 text-sm font-semibold text-primary">Selesai</button>
       </div>
-      {isReady ? <ProfileEditor profile={profile} /> : <p role="status" className="py-12 text-center text-muted-foreground">Memuat profil…</p>}
+      {isReady ? <ProfileEditor profile={profile} /> : <LoadingState label="Memuat profil…" />}
     </div>
   );
 }

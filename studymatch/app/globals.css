@@ -74,7 +74,7 @@
   --chart-4: var(--foreground);
   --chart-5: color-mix(in srgb, var(--primary) 55%, var(--secondary));
   --radius: 0.625rem;
-  --page-fade-duration: 240ms;
+  --page-slide-duration: 180ms;
   --sidebar: var(--card);
   --sidebar-foreground: var(--foreground);
   --sidebar-primary: var(--primary);
@@ -118,43 +118,23 @@
   }
 }
 
-/* Only page content fades; the surrounding navigation stays in place. */
-::view-transition {
-  pointer-events: none;
+/* Animate the live page immediately, without waiting for image/font snapshots. */
+.page-slide {
+  animation: page-slide-in var(--page-slide-duration) cubic-bezier(0.2, 0.7, 0.2, 1);
 }
 
-::view-transition-group(root),
-::view-transition-old(root),
-::view-transition-new(root),
-::view-transition-group(.page-fade) {
-  animation: none;
+@keyframes page-slide-in {
+  from { transform: translate3d(32px, 0, 0); }
+  to { transform: translate3d(0, 0, 0); }
 }
 
-::view-transition-old(.page-fade) {
-  animation: page-fade-out var(--page-fade-duration) ease-in-out both;
-  mix-blend-mode: normal;
-}
-
-::view-transition-new(.page-fade) {
-  animation: page-fade-in var(--page-fade-duration) ease-in-out both;
-  mix-blend-mode: normal;
-}
-
-@keyframes page-fade-out {
-  from { opacity: 1; }
-  to { opacity: 0; }
-}
-
-@keyframes page-fade-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
+@keyframes page-slide-back {
+  from { transform: translate3d(-32px, 0, 0); }
+  to { transform: translate3d(0, 0, 0); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  ::view-transition-group(*),
-  ::view-transition-old(*),
-  ::view-transition-new(*) {
-    animation-duration: 0s !important;
-    animation-delay: 0s !important;
+  .page-slide {
+    animation: none;
   }
 }

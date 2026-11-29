@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, Clock3, LockKeyhole, MessageCircle } from "lucide-react";
+import { LoadingState } from "@/components/loading-state";
 import { ChatComposer } from "@/components/chat-composer";
 import { ChatAttachment } from "@/components/chat-attachment";
 import type { PreparedChatAttachment } from "@/lib/chat-attachments";
@@ -64,8 +65,8 @@ export function ChatWorkspace({ initialId }: { initialId: string | null }) {
 
   return (
     <>
-      {!isReady ? <p role="status" className="py-12 text-center text-muted-foreground">Memuat obrolan…</p> : <section aria-label="Percakapan belajar" className="flex min-h-0 flex-1 overflow-hidden bg-card">
-        <aside aria-label="Daftar percakapan" className={`min-h-0 min-w-0 flex-1 flex-col overflow-hidden lg:flex lg:w-72 lg:flex-none lg:border-r lg:border-border xl:w-80 ${selection.open ? "hidden" : "flex motion-safe:animate-[page-fade-in_180ms_ease-out]"}`}>
+      {!isReady ? <LoadingState label="Memuat obrolan…" /> : <section aria-label="Percakapan belajar" className="flex min-h-0 flex-1 overflow-hidden bg-card">
+        <aside aria-label="Daftar percakapan" className={`min-h-0 min-w-0 flex-1 flex-col overflow-hidden lg:flex lg:w-72 lg:flex-none lg:border-r lg:border-border xl:w-80 ${selection.open ? "hidden" : "flex motion-safe:animate-[page-slide-back_180ms_ease-out] lg:animate-none"}`}>
           <header className="flex min-h-16 shrink-0 items-center border-b border-border px-5 py-3 lg:min-h-18"><h1 className="text-2xl font-bold tracking-tight">Chat</h1></header>
           <div ref={listRef} tabIndex={-1} className="min-h-0 flex-1 overflow-y-auto overscroll-contain outline-none">
             {pending.length > 0 && <><h2 className="flex items-center gap-2 px-5 pt-4 pb-2 text-sm font-semibold"><MessageCircle size={16} className="text-accent" aria-hidden="true" />{connectionCopy.opening} <span className="rounded-full bg-accent/20 px-2 py-0.5 text-xs">{pending.length}</span></h2>{pending.map(renderConversation)}</>}
@@ -73,7 +74,7 @@ export function ChatWorkspace({ initialId }: { initialId: string | null }) {
             {active.length ? active.map(renderConversation) : <p className="px-5 py-4 text-sm text-muted-foreground">Belum ada match.</p>}
           </div>
         </aside>
-        <div id="chat-thread" ref={threadRef} role="region" aria-label={`Percakapan dengan ${student.name}`} tabIndex={-1} className={`min-h-0 min-w-0 flex-1 flex-col outline-none lg:flex ${selection.open ? "flex motion-safe:animate-[page-fade-in_180ms_ease-out]" : "hidden"}`}>
+        <div id="chat-thread" ref={threadRef} role="region" aria-label={`Percakapan dengan ${student.name}`} tabIndex={-1} className={`min-h-0 min-w-0 flex-1 flex-col outline-none lg:flex ${selection.open ? "flex motion-safe:animate-[page-slide-in_180ms_ease-out] lg:animate-none" : "hidden"}`}>
           <div className="flex min-h-16 shrink-0 items-center gap-2 border-b border-border px-3 py-2 lg:min-h-18 lg:gap-3 lg:px-5 lg:py-3">
             <button type="button" onClick={() => { returnFocusRef.current = student.id; setSelection(current => ({ ...current, open: false })); setError(""); }} aria-label="Kembali ke daftar chat" className="flex size-11 shrink-0 items-center justify-center rounded-full text-foreground hover:bg-accent/10 lg:hidden"><ArrowLeft size={22} aria-hidden="true" /><span className="sr-only">Kembali</span></button>
             <div className="relative size-10 shrink-0 overflow-hidden rounded-full bg-accent/15 lg:size-11"><Image src={student.photo} alt="" fill sizes="44px" className="object-cover object-[50%_20%]" /></div>

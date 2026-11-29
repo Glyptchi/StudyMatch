@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Dialog } from "@base-ui/react/dialog";
 import { ArrowUp, Clock3, MessageCircle, X } from "lucide-react";
+import { LoadingState } from "@/components/loading-state";
 import { students } from "@/lib/dummy-data";
 import { connectionCopy } from "@/lib/connection-copy";
 import { MAX_CHAT_MESSAGE_LENGTH, MAX_OPENING_LENGTH, sendChatMessage, sendOpeningRequest, useConversations } from "@/lib/chat-store";
@@ -71,7 +72,7 @@ export function SwipeChatRequest({ student, open, onOpenChange, onSent, returnFo
             </figure>
             {conversation && <blockquote aria-label={outgoing ? "Pesan pembukamu" : `Pesan pembuka dari ${student.name}`} className="rounded-2xl bg-accent/15 px-4 py-3 text-sm leading-relaxed whitespace-pre-wrap wrap-anywhere">{conversation.messages[0].text}</blockquote>}
             <div>
-            {!isReady ? <p role="status" className="py-3 text-center text-sm text-muted-foreground">Memuat…</p> : canCompose ? <MessageComposer student={student} reply={!!conversation} onSent={onSent} /> : pending ? <div className="flex items-center gap-2"><p role="status" className="flex min-h-12 min-w-0 flex-1 items-center gap-2 rounded-full bg-accent/15 px-4 text-sm text-muted-foreground"><Clock3 size={18} className="shrink-0" aria-hidden="true" />{connectionCopy.waiting}</p><Link href={`/chat?with=${student.id}`} onClick={() => onOpenChange(false)} aria-label={`Lihat pesan dengan ${student.name}`} className="flex size-12 shrink-0 items-center justify-center rounded-full bg-accent text-accent-foreground"><MessageCircle size={21} aria-hidden="true" /></Link></div> : conversation?.status === "active" ? <Link href={`/chat?with=${student.id}`} onClick={() => onOpenChange(false)} className="flex min-h-12 items-center justify-center gap-2 rounded-full bg-accent px-5 py-3 font-semibold text-accent-foreground"><MessageCircle size={19} aria-hidden="true" />Lanjut chat</Link> : <p className="py-3 text-center text-sm text-muted-foreground">Percakapan ditutup.</p>}
+            {!isReady ? <LoadingState compact /> : canCompose ? <MessageComposer student={student} reply={!!conversation} onSent={onSent} /> : pending ? <div className="flex items-center gap-2"><p role="status" className="flex min-h-12 min-w-0 flex-1 items-center gap-2 rounded-full bg-accent/15 px-4 text-sm text-muted-foreground"><Clock3 size={18} className="shrink-0" aria-hidden="true" />{connectionCopy.waiting}</p><Link href={`/chat?with=${student.id}`} onClick={() => onOpenChange(false)} aria-label={`Lihat pesan dengan ${student.name}`} className="flex size-12 shrink-0 items-center justify-center rounded-full bg-accent text-accent-foreground"><MessageCircle size={21} aria-hidden="true" /></Link></div> : conversation?.status === "active" ? <Link href={`/chat?with=${student.id}`} onClick={() => onOpenChange(false)} className="flex min-h-12 items-center justify-center gap-2 rounded-full bg-accent px-5 py-3 font-semibold text-accent-foreground"><MessageCircle size={19} aria-hidden="true" />Lanjut chat</Link> : <p className="py-3 text-center text-sm text-muted-foreground">Percakapan ditutup.</p>}
             </div>
           </div>
         </Dialog.Popup>

@@ -75,7 +75,7 @@ export default function OnboardingPage() {
   }
 
   return (
-    <div className="flex min-h-svh w-full max-w-[390px] flex-col bg-card sm:my-6 sm:min-h-[844px] sm:rounded-3xl sm:shadow-sm">
+    <div className="page-slide flex min-h-svh w-full max-w-[390px] flex-col bg-card sm:my-6 sm:min-h-[844px] sm:rounded-3xl sm:shadow-sm">
       <header className="px-6 pb-6 pt-5">
         <StudyMatchLogo />
         <div className="mb-3 mt-7 flex items-center justify-between text-sm">

@@ -5,6 +5,7 @@ import Image from "next/image";
 import { Camera, GraduationCap, Image as ImageIcon, Pencil, UserRound } from "lucide-react";
 import { getInitials, useProfile } from "@/lib/browser-store";
 import { getAge } from "@/lib/profile-data";
+import { LoadingState } from "@/components/loading-state";
 import { ProfileGallery } from "@/components/profile-gallery";
 import { AddMediaButton } from "@/components/profile-media-picker";
 
@@ -33,7 +34,7 @@ export default function ProfilPage() {
       <div className="mb-9 flex items-center justify-between">
         <h1 className="text-lg font-semibold">Profil saya</h1>
       </div>
-      {!isReady ? <p role="status" className="py-16 text-center text-muted-foreground">Memuat profil…</p> : (
+      {!isReady ? <LoadingState label="Memuat profil…" /> : (
         <div className="lg:grid lg:grid-cols-[280px_minmax(0,1fr)] lg:items-start lg:gap-16">
           <div className="flex flex-col items-center pb-8 text-center lg:sticky lg:top-2 lg:pb-0">
             <div className="relative">

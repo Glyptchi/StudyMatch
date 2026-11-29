@@ -11,10 +11,10 @@ const howItWorks = [
 
 export default function Home() {
   return (
-    <div className="min-h-svh bg-card text-foreground">
+    <div className="min-h-svh overflow-x-clip bg-card text-foreground">
       <AppHeader />
 
-      <main>
+      <main className="page-slide">
         <section aria-labelledby="home-title" className="relative flex min-h-[calc(100svh-3.5rem)] flex-col items-center justify-center gap-10 px-6 pt-8 pb-32 text-center sm:px-10 lg:min-h-[calc(100svh-4rem)] lg:gap-14 lg:px-12">
           <h1 id="home-title" style={{ fontFamily: 'Georgia, "Times New Roman", serif' }} className="max-w-[1600px] text-[clamp(3.25rem,8vw,9.5rem)] leading-[1.05] font-bold tracking-tight text-balance text-primary">
             Berawal dari satu swipe.
