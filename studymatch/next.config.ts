@@ -1,9 +1,15 @@
 import type { NextConfig } from "next";
+import { networkInterfaces } from "node:os";
 
 const nextConfig: NextConfig = {
   devIndicators: false,
-  // Allow the laptop's LAN address when testing the app from a phone.
-  allowedDevOrigins: ["192.168.100.44"],
+  // Follow the laptop's current Wi-Fi/hotspot IP when the dev server starts.
+  allowedDevOrigins: process.env.NODE_ENV === "development"
+    ? Object.values(networkInterfaces())
+        .flatMap(interfaces => interfaces ?? [])
+        .filter(network => network.family === "IPv4" && !network.internal)
+        .map(network => network.address)
+    : [],
   async redirects() {
     return [{ source: "/like", destination: "/interests", permanent: false }];
   },

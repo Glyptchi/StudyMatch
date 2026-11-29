@@ -24,8 +24,8 @@ type Result = { ok: true } | { ok: false; error: string };
 
 // One established chat and one received request make both states reviewable.
 const initialConversations: Conversations = {
-  raka: { studentId: "raka", direction: "incoming", status: "active", updatedAt: "2026-11-27T09:00:00.000Z", messages: [{ id: "raka-1", text: "Hai! Tertarik belajar Python bareng?", mine: false }, { id: "raka-2", text: "Boleh! Aku juga lagi belajar Python.", mine: true }] },
-  dinda: { studentId: "dinda", direction: "incoming", status: "pending", updatedAt: "2026-11-27T10:00:00.000Z", messages: [{ id: "dinda-1", text: "Hai! Aku lagi cari teman brainstorming UI/UX. Mau diskusi ide projek bareng?", mine: false }] },
+  sadhu: { studentId: "sadhu", direction: "incoming", status: "active", updatedAt: "2026-11-27T09:00:00.000Z", messages: [{ id: "sadhu-1", text: "Hai! Mau bahas soal fisika bareng minggu ini?", mine: false }, { id: "sadhu-2", text: "Boleh! Aku juga lagi cari teman belajar fisika.", mine: true }] },
+  kenzo: { studentId: "kenzo", direction: "incoming", status: "pending", updatedAt: "2026-11-27T10:00:00.000Z", messages: [{ id: "kenzo-1", text: "Hai! Aku lagi cari teman diskusi ide lomba. Mau brainstorming konsep prototipe bareng?", mine: false }] },
 };
 
 function parseConversations(raw: string | null): Conversations {

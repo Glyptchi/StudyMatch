@@ -1,7 +1,7 @@
 {
-  "source": "Existing generated demo portraits and Pexels stock photographs",
-  "subjects": "Fictional adult demo identities. Names, ages, education, biographies and experiences are invented; stock portraits do not identify actual StudyMatch members.",
-  "export": "Existing portraits retained; new stock photos resized and encoded as WebP for local loading.",
+  "source": "User-provided profile photographs, existing generated portraits and Pexels stock photographs",
+  "subjects": "The first four display names and photographs were supplied by the user. Ages, education, tags, biographies and experiences are fictional demo content. Other profiles use fictional identities and illustrative stock portraits.",
+  "export": "Profile photographs are resized and encoded as WebP for local loading; user-provided originals are unchanged.",
   "assets": [
     {
       "path": "/profiles/nadia.webp",
@@ -70,6 +70,30 @@
       "creator": "Felix Young",
       "download": "https://images.pexels.com/photos/18075217/pexels-photo-18075217.jpeg?auto=compress&cs=tinysrgb&w=1200",
       "license": "https://www.pexels.com/license/"
+    },
+    {
+      "path": "/profiles/almas.webp",
+      "provider": "User-provided",
+      "sourceFile": "yfi1.jpeg",
+      "displayName": "Almas Yafi'"
+    },
+    {
+      "path": "/profiles/sadhu.webp",
+      "provider": "User-provided",
+      "sourceFile": "sadhu1.jpeg",
+      "displayName": "Sadhu Surya"
+    },
+    {
+      "path": "/profiles/kenzo.webp",
+      "provider": "User-provided",
+      "sourceFile": "Kenzo1.jpeg",
+      "displayName": "Yasuhiro Kenzo"
+    },
+    {
+      "path": "/profiles/arya.webp",
+      "provider": "User-provided",
+      "sourceFile": "Arya1.jpeg",
+      "displayName": "Aryahari Wicaksana"
     }
   ],
   "retrieved": "2026-11-29"

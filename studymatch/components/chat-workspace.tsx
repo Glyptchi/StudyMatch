@@ -16,7 +16,7 @@ export function ChatWorkspace({ initialId }: { initialId: string | null }) {
   const { conversations, isReady } = useConversations();
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [attachmentDrafts, setAttachmentDrafts] = useState<Record<string, PreparedChatAttachment[]>>({});
-  const [selection, setSelection] = useState({ id: initialId ?? "raka", open: !!initialId });
+  const [selection, setSelection] = useState({ id: initialId ?? "sadhu", open: !!initialId });
   const [error, setError] = useState("");
   const logRef = useRef<HTMLDivElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
