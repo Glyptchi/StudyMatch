@@ -1,39 +1,21 @@
 import Link from "next/link";
-import { BookOpen, Layers, Menu, MessageCircle } from "lucide-react";
+import { BookOpen, Layers, MessageCircle } from "lucide-react";
+import { AppHeader } from "@/components/app-header";
+import { connectionCopy } from "@/lib/connection-copy";
 
 const howItWorks = [
   { title: "Jadi dirimu sendiri", description: "Ceritakan minat, kemampuan, dan hal yang ingin kamu pelajari lewat profilmu.", icon: BookOpen },
-  { title: "Temukan yang sefrekuensi", description: "Jelajahi profil teman belajar. Suka dengan minatnya? Mulai dari satu swipe.", icon: Layers },
-  { title: "Mulai obrolan baru", description: "Kenalan, bertukar ide, dan temukan cara belajar yang cocok buat kalian.", icon: MessageCircle },
+  { title: "Temukan yang sefrekuensi", description: "Jelajahi profil teman belajar. Geser kanan untuk menunjukkan ketertarikan.", icon: Layers },
+  { title: connectionCopy.sendOpening, description: "Setelah pesan pembuka dibalas, kalian match dan bisa lanjut ngobrol.", icon: MessageCircle },
 ];
 
 export default function Home() {
   return (
     <div className="min-h-svh bg-card text-foreground">
-      <header className="relative z-10 flex h-22 items-center justify-between gap-4 px-6 lg:px-12">
-        <Link href="/" aria-label="StudyMatch beranda" className="text-2xl font-extrabold tracking-tight text-primary lg:text-3xl">StudyMatch<span className="text-accent">.</span></Link>
-        <nav aria-label="Navigasi beranda" className="hidden items-center gap-8 text-base font-medium md:flex lg:gap-12">
-          <a href="#tentang" className="hover:text-primary">Tentang</a>
-          <a href="#cara-kerja" className="hover:text-primary">Cara kerja</a>
-          <Link href="/explore" className="hover:text-primary">Jelajahi</Link>
-        </nav>
-        <div className="flex items-center gap-3">
-          <Link href="/login" className="inline-flex min-h-11 items-center justify-center rounded-full bg-primary px-5 text-sm font-bold text-primary-foreground hover:bg-primary/90 lg:px-7 lg:text-base">Masuk</Link>
-          <details className="group md:hidden">
-            <summary className="flex size-11 cursor-pointer list-none items-center justify-center rounded-full hover:bg-muted [&::-webkit-details-marker]:hidden">
-              <Menu size={23} aria-hidden="true" /><span className="sr-only">Menu beranda</span>
-            </summary>
-            <nav aria-label="Menu beranda mobile" className="absolute inset-x-4 top-20 grid gap-1 rounded-2xl border border-border bg-card p-3 shadow-lg">
-              <a href="#tentang" className="rounded-xl px-4 py-3 text-base hover:bg-secondary/40">Tentang</a>
-              <a href="#cara-kerja" className="rounded-xl px-4 py-3 text-base hover:bg-secondary/40">Cara kerja</a>
-              <Link href="/explore" className="rounded-xl px-4 py-3 text-base hover:bg-secondary/40">Jelajahi</Link>
-            </nav>
-          </details>
-        </div>
-      </header>
+      <AppHeader />
 
       <main>
-        <section aria-labelledby="home-title" className="relative flex min-h-[calc(100svh-5.5rem)] flex-col items-center justify-center gap-10 px-6 pt-8 pb-32 text-center sm:px-10 lg:gap-14 lg:px-12">
+        <section aria-labelledby="home-title" className="relative flex min-h-[calc(100svh-3.5rem)] flex-col items-center justify-center gap-10 px-6 pt-8 pb-32 text-center sm:px-10 lg:min-h-[calc(100svh-4rem)] lg:gap-14 lg:px-12">
           <h1 id="home-title" style={{ fontFamily: 'Georgia, "Times New Roman", serif' }} className="max-w-[1600px] text-[clamp(3.25rem,8vw,9.5rem)] leading-[1.05] font-bold tracking-tight text-balance text-primary">
             Berawal dari satu swipe.
           </h1>

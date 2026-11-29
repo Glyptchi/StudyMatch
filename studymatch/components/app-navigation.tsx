@@ -3,11 +3,12 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Compass, Layers, MessageCircle, UserRound, UserRoundPlus } from "lucide-react";
+import { connectionCopy } from "@/lib/connection-copy";
 
 const links = [
   { href: "/swipe", label: "Swipe", icon: Layers },
   { href: "/explore", label: "Explore", icon: Compass },
-  { href: "/interests", label: "Tertarik", icon: UserRoundPlus },
+  { href: "/interests", label: connectionCopy.interested, icon: UserRoundPlus },
   { href: "/chat", label: "Chat", icon: MessageCircle },
   { href: "/profil", label: "Profil", icon: UserRound },
 ];

@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
+import { StudyMatchLogo } from "@/components/app-header";
 import { BookOpen, GraduationCap, Heart, Sparkles, Target, UserRound } from "lucide-react";
 import { saveProfile, useProfile } from "@/lib/browser-store";
 import { EducationFields } from "@/components/education-fields";
@@ -75,8 +76,8 @@ export default function OnboardingPage() {
 
   return (
     <div className="flex min-h-svh w-full max-w-[390px] flex-col bg-card sm:my-6 sm:min-h-[844px] sm:rounded-3xl sm:shadow-sm">
-      <header className="px-6 pb-6 pt-7">
-        <p className="text-xl font-bold tracking-tight text-primary">StudyMatch<span className="text-accent">.</span></p>
+      <header className="px-6 pb-6 pt-5">
+        <StudyMatchLogo />
         <div className="mb-3 mt-7 flex items-center justify-between text-sm">
           <p className="font-medium text-foreground/80">{current.label}</p>
           <p className="text-muted-foreground">{step + 1} dari {steps.length}</p>

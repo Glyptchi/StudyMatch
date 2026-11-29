@@ -2,11 +2,12 @@ import Link from "next/link";
 import { BookOpen } from "lucide-react";
 import { PageHeading } from "@/components/page-heading";
 import { incomingInterests } from "@/lib/dummy-data";
+import { connectionCopy } from "@/lib/connection-copy";
 
 export default function InterestsPage() {
   return (
     <>
-      <PageHeading title="Mau belajar bareng kamu" description="Mereka sudah swipe kanan ke profilmu. Temukan teman dengan minat belajar yang nyambung." />
+      <PageHeading title={connectionCopy.interestsTitle} description="Mereka sudah menunjukkan ketertarikan pada profilmu." />
       <p className="mb-4 text-sm text-muted-foreground">{incomingInterests.length} orang tertarik belajar bareng kamu · Demo</p>
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
         {incomingInterests.map(student => (
@@ -17,11 +18,11 @@ export default function InterestsPage() {
               <BookOpen className="shrink-0 text-accent" size={20} aria-hidden="true" />
             </div>
             <p className="my-4 text-sm text-muted-foreground">{student.subjects.join(" · ")}</p>
-            <Link href="/chat" className="flex min-h-12 items-center justify-center rounded-2xl bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground hover:bg-primary/90">Lihat contoh chat</Link>
+            <Link href={`/chat?with=${student.id}`} className="flex min-h-12 items-center justify-center rounded-2xl bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground hover:bg-primary/90">Buka chat</Link>
           </article>
         ))}
       </div>
-      <p className="mt-4 text-sm leading-relaxed text-muted-foreground">Ketertarikan masuk ini masih memakai data dummy. Kalian menjadi partner setelah saling tertarik.</p>
+      <p className="mt-4 text-sm leading-relaxed text-muted-foreground">Kirim pesan pembuka lewat Swipe. Kalian match setelah pesan pembuka dibalas.</p>
     </>
   );
 }
