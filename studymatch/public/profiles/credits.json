@@ -1,7 +1,7 @@
 {
-  "source": "Built-in image_gen tool",
-  "subjects": "Fictional adult profiles for demo use",
-  "export": "Generated PNGs encoded as WebP without cropping or retouching",
+  "source": "Existing generated demo portraits and Pexels stock photographs",
+  "subjects": "Fictional adult demo identities. Names, ages, education, biographies and experiences are invented; stock portraits do not identify actual StudyMatch members.",
+  "export": "Existing portraits retained; new stock photos resized and encoded as WebP for local loading.",
   "assets": [
     {
       "path": "/profiles/nadia.webp",
@@ -14,6 +14,63 @@
     {
       "path": "/profiles/dinda.webp",
       "prompt": "Create a single photorealistic vertical 2:3 lifestyle portrait photograph for a fictional university-student profile in an Indonesian study-partner mockup. Subject: one fictional Indonesian woman, clearly adult age 22, wearing a simple sand-colored hijab and casual muted terracotta long-sleeve top, natural welcoming smile, a sketchbook held at waist. Setting: creative-campus outdoor cafe wall and leafy courtyard softly blurred, warm neutral and green background. Composition: medium portrait from mid-thigh up, subject centered, face in the upper third, generous clear lower quarter for later UI text overlay, realistic natural hands and proportions, relaxed pose looking toward camera. Photography: soft natural morning light, realistic skin texture, authentic everyday lifestyle photo, shallow depth of field, 50mm lens, natural believable colors. Output ONLY the photo, no text, no letters, no watermark, no logos, no collage, no frames, no interface, no other people. Fictional adult subject."
+    },
+    {
+      "path": "/profiles/alya.webp",
+      "provider": "Pexels",
+      "source": "https://www.pexels.com/photo/photo-of-a-smiling-woman-14865004/",
+      "creator": "Quý Nguyễn",
+      "download": "https://images.pexels.com/photos/14865004/pexels-photo-14865004.jpeg?auto=compress&cs=tinysrgb&w=1200",
+      "license": "https://www.pexels.com/license/"
+    },
+    {
+      "path": "/profiles/bima.webp",
+      "provider": "Pexels",
+      "source": "https://www.pexels.com/photo/candid-photo-of-a-young-man-in-eyeglasses-standing-near-a-building-in-city-19150819/",
+      "creator": "Phong Vo",
+      "download": "https://images.pexels.com/photos/19150819/pexels-photo-19150819.jpeg?auto=compress&cs=tinysrgb&w=1200",
+      "license": "https://www.pexels.com/license/"
+    },
+    {
+      "path": "/profiles/citra.webp",
+      "provider": "Pexels",
+      "source": "https://www.pexels.com/photo/portrait-of-a-beautiful-woman-16025922/",
+      "creator": "Toàn Văn",
+      "download": "https://images.pexels.com/photos/16025922/pexels-photo-16025922.jpeg?auto=compress&cs=tinysrgb&w=1200",
+      "license": "https://www.pexels.com/license/"
+    },
+    {
+      "path": "/profiles/dimas.webp",
+      "provider": "Pexels",
+      "source": "https://www.pexels.com/photo/young-man-in-casual-attire-relaxing-outdoors-37665309/",
+      "creator": "Tamim Bhuiyan",
+      "download": "https://images.pexels.com/photos/37665309/pexels-photo-37665309.jpeg?auto=compress&cs=tinysrgb&w=1200",
+      "license": "https://www.pexels.com/license/"
+    },
+    {
+      "path": "/profiles/farah.webp",
+      "provider": "Pexels",
+      "source": "https://www.pexels.com/photo/portrait-of-a-woman-smiling-26953099/",
+      "creator": "Pro5 vn",
+      "download": "https://images.pexels.com/photos/26953099/pexels-photo-26953099.jpeg?auto=compress&cs=tinysrgb&w=1200",
+      "license": "https://www.pexels.com/license/"
+    },
+    {
+      "path": "/profiles/kevin.webp",
+      "provider": "Pexels",
+      "source": "https://www.pexels.com/photo/stylish-asian-man-in-elegant-studio-portrait-40268639/",
+      "creator": "Thien Le Duy",
+      "download": "https://images.pexels.com/photos/40268639/pexels-photo-40268639.jpeg?auto=compress&cs=tinysrgb&w=1200",
+      "license": "https://www.pexels.com/license/"
+    },
+    {
+      "path": "/profiles/salsa.webp",
+      "provider": "Pexels",
+      "source": "https://www.pexels.com/photo/smiling-woman-with-long-hair-18075217/",
+      "creator": "Felix Young",
+      "download": "https://images.pexels.com/photos/18075217/pexels-photo-18075217.jpeg?auto=compress&cs=tinysrgb&w=1200",
+      "license": "https://www.pexels.com/license/"
     }
-  ]
+  ],
+  "retrieved": "2026-11-29"
 }

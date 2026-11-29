@@ -7,12 +7,13 @@ import { EducationFields } from "@/components/education-fields";
 import type { EducationValue } from "@/lib/education-options";
 import { LoadingState } from "@/components/loading-state";
 import { ProfileChoices } from "@/components/profile-choices";
+import { SubjectChoices } from "@/components/subject-choices";
 import { ProfileStoriesEditor } from "@/components/profile-stories-editor";
 import { ProfileMainPhotoEditor } from "@/components/profile-main-photo-editor";
 import { saveProfile, useProfile } from "@/lib/browser-store";
-import { hobbyOptions, purposeOptions, subjectOptions, type Profile } from "@/lib/profile-data";
+import { hobbyOptions, purposeOptions, subjectOptions, type CustomProfileTag, type CustomSubjectField, type Profile } from "@/lib/profile-data";
 
-type ProfileFields = Pick<Profile, "name" | "bio" | "education" | "school" | "schoolId" | "major" | "majorId" | "purposes" | "hobbies" | "skills" | "goals">;
+type ProfileFields = Pick<Profile, "name" | "bio" | "education" | "school" | "schoolId" | "major" | "majorId" | "purposes" | "hobbies" | "skills" | "goals" | "customTags">;
 
 const inputClass = "min-h-12 w-full min-w-0 rounded-2xl border border-input bg-card px-4 py-3 text-base outline-none placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/15";
 
@@ -20,11 +21,15 @@ function ProfileEditor({ profile }: { profile: Profile }) {
   const router = useRouter();
   const [draft, setDraft] = useState<ProfileFields>(() => ({
     name: profile.name, bio: profile.bio, education: profile.education, school: profile.school,
-    schoolId: profile.schoolId, major: profile.major, majorId: profile.majorId, purposes: profile.purposes, hobbies: profile.hobbies, skills: profile.skills, goals: profile.goals,
+    schoolId: profile.schoolId, major: profile.major, majorId: profile.majorId, purposes: profile.purposes, hobbies: profile.hobbies, skills: profile.skills, goals: profile.goals, customTags: profile.customTags ?? [],
   }));
   const [error, setError] = useState("");
   function update<K extends keyof ProfileFields>(field: K, value: ProfileFields[K]) {
     setDraft(current => ({ ...current, [field]: value }));
+    setError("");
+  }
+  function updateSubjects(field: CustomSubjectField, values: string[], tags: CustomProfileTag[]) {
+    setDraft(current => ({ ...current, [field]: values, customTags: [...(current.customTags ?? []).filter(tag => tag.field !== field), ...tags] }));
     setError("");
   }
   function submit(event: FormEvent<HTMLFormElement>) {
@@ -63,8 +68,8 @@ function ProfileEditor({ profile }: { profile: Profile }) {
         </section>
         <section className="py-7"><ProfileChoices label="Tujuan di StudyMatch" name="purposes" options={purposeOptions} selected={draft.purposes} onChange={values => update("purposes", values)} /></section>
         <section className="py-7"><ProfileChoices label="Hobi & minat" name="hobbies" options={hobbyOptions} selected={draft.hobbies} onChange={values => update("hobbies", values)} /></section>
-        <section className="py-7"><ProfileChoices label="Yang bisa aku bantu" name="skills" options={subjectOptions} selected={draft.skills} onChange={values => update("skills", values)} /></section>
-        <section className="py-7"><ProfileChoices label="Ingin belajar" name="goals" options={subjectOptions} selected={draft.goals} onChange={values => update("goals", values)} /></section>
+        <section className="py-7"><SubjectChoices label="Yang bisa aku bantu" name="skills" options={subjectOptions} selected={draft.skills} customTags={draft.customTags ?? []} onChange={(values, tags) => updateSubjects("skills", values, tags)} /></section>
+        <section className="py-7"><SubjectChoices label="Ingin belajar" name="goals" options={subjectOptions} selected={draft.goals} customTags={draft.customTags ?? []} onChange={(values, tags) => updateSubjects("goals", values, tags)} /></section>
       </div>
       <div className="border-t border-border bg-card pt-4 pb-2">
         {error && <p role="alert" className="mb-3 text-sm text-destructive">{error}</p>}

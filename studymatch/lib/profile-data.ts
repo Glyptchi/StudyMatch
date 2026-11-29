@@ -1,16 +1,24 @@
 import type { EducationValue } from "@/lib/education-options";
 export { educationLevels } from "@/lib/education-options";
 
-export const hobbyOptions = ["Teknologi", "Desain", "Musik", "Film", "Membaca", "Gaming", "Olahraga", "Fotografi", "Menulis", "Bisnis", "Bahasa", "Traveling", "Sejarah", "Self improvement"];
-export const subjectOptions = ["React", "Python", "UI/UX", "Matematika", "Bahasa Inggris", "Public Speaking", "Menulis", "Data Science", "Bisnis", "Desain Grafis"];
+export const hobbyOptions = ["Desain", "Programming", "Musik", "Film", "Membaca", "Gaming", "Olahraga", "Fotografi", "Menulis", "Traveling", "Sejarah", "Self improvement", "Hewan & Tumbuhan"];
+export const subjectOptions = [
+  "Matematika", "Biology", "Fisika", "Ekonomi", "Politik", "Public Speaking", "Sastra", "Teknologi",
+  "Bisnis", "Seni", "Musik"
+];
 export const purposeOptions = [
-  "Lomba & kompetisi", "Belajar akademik", "Persiapan ujian", "Projek kolaborasi",
-  "Partner belajar", "Networking", "Persiapan karier", "Berbagi ilmu", "Skripsi & riset",
+  "Lomba & kompetisi", "Belajar akademik", "Persiapan ujian",
+  "Partner belajar", "Networking", "Berbagi ilmu", "Skripsi & riset",
 ];
 export const storyCategories = ["Prestasi", "Pengalaman", "Sertifikat", "Karya & minat"] as const;
 export const MAX_PROFILE_STORIES = 6;
 export const MAX_STORY_PHOTO_LENGTH = 160_000;
 export const MAX_PREVIEW_TAGS = 5;
+export const MAX_CUSTOM_SUBJECTS = 3;
+export const MAX_CUSTOM_SUBJECT_LENGTH = 30;
+
+export type CustomSubjectField = "skills" | "goals";
+export type CustomProfileTag = { field: CustomSubjectField; label: string };
 
 export type ProfilePreviewSettings = {
   showEducation: boolean;
@@ -41,12 +49,13 @@ export type Profile = EducationValue & {
   hobbies: string[];
   skills: string[];
   goals: string[];
+  customTags?: CustomProfileTag[];
   stories: ProfileStory[];
   preview: ProfilePreviewSettings;
 };
 
 export const emptyProfile: Profile = {
-  name: "", photo: "", birthDate: "", bio: "", education: "", school: "", schoolId: "", major: "", majorId: "", purposes: [], hobbies: [], skills: [], goals: [], stories: [], preview: defaultPreviewSettings,
+  name: "", photo: "", birthDate: "", bio: "", education: "", school: "", schoolId: "", major: "", majorId: "", purposes: [], hobbies: [], skills: [], goals: [], customTags: [], stories: [], preview: defaultPreviewSettings,
 };
 
 export function getAge(birthDate: string, today: string) {

@@ -4,7 +4,7 @@ import { useRef, useState, type FormEvent, type SetStateAction } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Dialog } from "@base-ui/react/dialog";
-import { Check, X } from "lucide-react";
+import { X } from "lucide-react";
 import { ProfilePreview } from "@/components/profile-preview";
 import { saveProfilePreview } from "@/lib/browser-store";
 import { defaultPreviewSettings, MAX_PREVIEW_TAGS, type Profile, type ProfilePreviewSettings } from "@/lib/profile-data";
@@ -59,7 +59,7 @@ export function ProfilePreviewEditor({ profile }: { profile: Profile }) {
                 <div className="mb-4 flex items-center justify-between gap-3"><p aria-live="polite" className="text-sm font-semibold">{selectedTags.length}/{MAX_PREVIEW_TAGS} dipilih</p><button type="button" disabled={!selectedTags.length} onClick={() => update(current => ({ ...current, tags: [] }))} className="min-h-11 text-sm font-semibold text-primary disabled:opacity-40">Hapus semua</button></div>
                 {groups.length ? <div className="space-y-5">{groups.map(group => <fieldset key={group.label}><legend className="mb-2 text-sm font-medium text-muted-foreground">{group.label}</legend><div className="flex flex-wrap gap-2">{group.tags.map(tag => {
                   const checked = selectedTags.includes(tag);
-                  return <button key={tag} type="button" role="checkbox" aria-checked={checked} disabled={!checked && selectedTags.length >= MAX_PREVIEW_TAGS} onClick={() => toggleTag(tag)} className={`inline-flex min-h-11 items-center gap-1.5 rounded-full border px-3 py-2 text-sm font-medium disabled:opacity-35 ${checked ? "border-accent bg-accent/20 text-foreground" : "border-input text-foreground/80 hover:border-accent"}`}>{checked && <Check size={15} aria-hidden="true" />}{tag}</button>;
+                  return <button key={tag} type="button" role="checkbox" aria-checked={checked} disabled={!checked && selectedTags.length >= MAX_PREVIEW_TAGS} onClick={() => toggleTag(tag)} className={`inline-flex min-h-11 items-center rounded-full border px-3 py-2 text-sm font-medium disabled:opacity-35 ${checked ? "border-accent bg-accent/20 text-foreground" : "border-input text-foreground/80 hover:border-accent"}`}>{tag}</button>;
                 })}</div></fieldset>)}</div> : <Link href="/profil/edit" className="inline-flex min-h-11 items-center text-sm font-semibold text-primary underline underline-offset-4">Isi tag di Edit Profil</Link>}
                 {selectedTags.length >= MAX_PREVIEW_TAGS && <p role="status" className="mt-4 text-sm text-muted-foreground">Hapus satu tag untuk menggantinya.</p>}
               </> : <div className="divide-y divide-border">{options.map(option => <label key={option.key} className={`flex min-h-16 items-center justify-between gap-4 py-3 ${option.value ? "cursor-pointer" : "opacity-45"}`}><span className="min-w-0"><span className="block text-sm font-semibold">{option.label}</span><span className="mt-1 block truncate text-sm text-muted-foreground">{option.value || "Belum diisi"}</span></span><input type="checkbox" checked={draft[option.key]} disabled={!option.value} onChange={event => { const checked = event.target.checked; update(current => ({ ...current, [option.key]: checked })); }} aria-label={`Tampilkan ${option.label}`} className="size-5 shrink-0 accent-accent" /></label>)}</div>}

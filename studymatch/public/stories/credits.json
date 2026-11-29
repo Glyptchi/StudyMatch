@@ -1,7 +1,7 @@
 {
-  "note": "Stock photographs illustrate fictional profiles and experiences; they are not evidence of any depicted person\u2019s achievements.",
+  "note": "Stock photographs illustrate fictional profiles and experiences; they are not evidence of any depicted person’s achievements.",
   "license": "https://unsplash.com/license",
-  "retrieved": "2026-11-28",
+  "retrieved": "2026-11-29",
   "photos": [
     {
       "file": "robot.jpg",
@@ -30,6 +30,70 @@
       "source": "https://images.unsplash.com/photo-1522071820081-009f0129c71c",
       "creator": "Unsplash",
       "download": "https://images.unsplash.com/photo-1522071820081-009f0129c71c?fm=jpg&fit=max&w=1100&q=78"
+    },
+    {
+      "file": "coding.webp",
+      "provider": "Unsplash",
+      "source": "https://images.unsplash.com/photo-1461749280684-dccba630e2f6",
+      "creator": "Unsplash contributor",
+      "download": "https://images.unsplash.com/photo-1461749280684-dccba630e2f6?fm=jpg&fit=max&w=1200&q=80",
+      "license": "https://unsplash.com/license"
+    },
+    {
+      "file": "library.webp",
+      "provider": "Unsplash",
+      "source": "https://images.unsplash.com/photo-1507842217343-583bb7270b66",
+      "creator": "Unsplash contributor",
+      "download": "https://images.unsplash.com/photo-1507842217343-583bb7270b66?fm=jpg&fit=max&w=1200&q=80",
+      "license": "https://unsplash.com/license"
+    },
+    {
+      "file": "writing.webp",
+      "provider": "Unsplash",
+      "source": "https://images.unsplash.com/photo-1455390582262-044cdead277a",
+      "creator": "Unsplash contributor",
+      "download": "https://images.unsplash.com/photo-1455390582262-044cdead277a?fm=jpg&fit=max&w=1200&q=80",
+      "license": "https://unsplash.com/license"
+    },
+    {
+      "file": "music.webp",
+      "provider": "Unsplash",
+      "source": "https://images.unsplash.com/photo-1510915361894-db8b60106cb1",
+      "creator": "Unsplash contributor",
+      "download": "https://images.unsplash.com/photo-1510915361894-db8b60106cb1?fm=jpg&fit=max&w=1200&q=80",
+      "license": "https://unsplash.com/license"
+    },
+    {
+      "file": "basketball.webp",
+      "provider": "Unsplash",
+      "source": "https://images.unsplash.com/photo-1546519638-68e109498ffc",
+      "creator": "Unsplash contributor",
+      "download": "https://images.unsplash.com/photo-1546519638-68e109498ffc?fm=jpg&fit=max&w=1200&q=80",
+      "license": "https://unsplash.com/license"
+    },
+    {
+      "file": "presentation.webp",
+      "provider": "Unsplash",
+      "source": "https://images.unsplash.com/photo-1515187029135-18ee286d815b",
+      "creator": "Unsplash contributor",
+      "download": "https://images.unsplash.com/photo-1515187029135-18ee286d815b?fm=jpg&fit=max&w=1200&q=80",
+      "license": "https://unsplash.com/license"
+    },
+    {
+      "file": "design.webp",
+      "provider": "Unsplash",
+      "source": "https://images.unsplash.com/photo-1558655146-9f40138edfeb",
+      "creator": "Unsplash contributor",
+      "download": "https://images.unsplash.com/photo-1558655146-9f40138edfeb?fm=jpg&fit=max&w=1200&q=80",
+      "license": "https://unsplash.com/license"
+    },
+    {
+      "file": "heritage.webp",
+      "provider": "Unsplash",
+      "source": "https://images.unsplash.com/photo-1555400038-63f5ba517a47",
+      "creator": "Unsplash contributor",
+      "download": "https://images.unsplash.com/photo-1555400038-63f5ba517a47?fm=jpg&fit=max&w=1200&q=80",
+      "license": "https://unsplash.com/license"
     }
   ]
 }

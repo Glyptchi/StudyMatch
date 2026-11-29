@@ -2,9 +2,10 @@
 
 import { readBrowserValue as read, writeBrowserValue as write, useBrowserValue } from "@/lib/browser-storage";
 import { students } from "@/lib/dummy-data";
-import { educationLevels, emptyProfile, hobbyOptions, MAX_PROFILE_STORIES, MAX_STORY_PHOTO_LENGTH, purposeOptions, storyCategories, subjectOptions, type Profile, type ProfilePreviewSettings, type ProfileStory } from "@/lib/profile-data";
+import { educationLevels, emptyProfile, hobbyOptions, MAX_PROFILE_STORIES, MAX_STORY_PHOTO_LENGTH, purposeOptions, storyCategories, type Profile, type ProfilePreviewSettings, type ProfileStory } from "@/lib/profile-data";
 import { normalizeProfilePhoto } from "@/lib/profile-photo";
 import { normalizeProfilePreview } from "@/lib/profile-preview";
+import { normalizeCustomProfileTags, normalizeSubjectChoices } from "@/lib/custom-profile-tags";
 
 const PROFILE_KEY = "studymatch.profile.v1";
 const PROFILE_NAME_KEY = "studymatch.profile-name.v1";
@@ -72,6 +73,7 @@ function parseProfile(value: string | null, legacyName: string | null): Profile 
     const parsed: unknown = JSON.parse(value ?? "{}");
     if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) data = parsed as Record<string, unknown>;
   } catch { /* Keep the existing name if an older or malformed record is found. */ }
+  const customTags = normalizeCustomProfileTags(data.customTags, { skills: data.skills, goals: data.goals });
   const profile: Profile = {
     ...emptyProfile,
     name: text(data.name, 60) || text(legacyName, 60),
@@ -85,8 +87,9 @@ function parseProfile(value: string | null, legacyName: string | null): Profile 
     majorId: text(data.majorId, 80),
     purposes: choices(data.purposes, purposeOptions),
     hobbies: choices(data.hobbies, hobbyOptions),
-    skills: choices(data.skills, subjectOptions),
-    goals: choices(data.goals, subjectOptions),
+    skills: normalizeSubjectChoices(data.skills, "skills", customTags),
+    goals: normalizeSubjectChoices(data.goals, "goals", customTags),
+    customTags,
     stories: parseStories(data.stories),
   };
   return { ...profile, preview: normalizeProfilePreview(data.preview, profile) };

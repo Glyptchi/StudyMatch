@@ -8,11 +8,12 @@ import { saveProfile, useProfile } from "@/lib/browser-store";
 import { EducationFields } from "@/components/education-fields";
 import type { EducationValue } from "@/lib/education-options";
 import { ProfileChoices as Choices } from "@/components/profile-choices";
-import { getAge, hobbyOptions as interests, purposeOptions, subjectOptions as subjects, type Profile } from "@/lib/profile-data";
+import { SubjectChoices } from "@/components/subject-choices";
+import { getAge, hobbyOptions as interests, purposeOptions, subjectOptions as subjects, type CustomProfileTag, type CustomSubjectField, type Profile } from "@/lib/profile-data";
 
-type OnboardingForm = Pick<Profile, "name" | "birthDate" | "education" | "school" | "schoolId" | "major" | "majorId" | "purposes" | "hobbies" | "skills" | "goals">;
+type OnboardingForm = Pick<Profile, "name" | "birthDate" | "education" | "school" | "schoolId" | "major" | "majorId" | "purposes" | "hobbies" | "skills" | "goals" | "customTags">;
 const initialForm: OnboardingForm = {
-  name: "", birthDate: "", education: "", school: "", schoolId: "", major: "", majorId: "", purposes: [], hobbies: [], skills: [], goals: [],
+  name: "", birthDate: "", education: "", school: "", schoolId: "", major: "", majorId: "", purposes: [], hobbies: [], skills: [], goals: [], customTags: [],
 };
 
 const steps = [
@@ -39,6 +40,11 @@ export default function OnboardingPage() {
 
   function updateForm<K extends keyof OnboardingForm>(field: K, value: OnboardingForm[K]) {
     setForm(current => ({ ...current, [field]: value }));
+    setError("");
+  }
+
+  function updateSubjects(field: CustomSubjectField, values: string[], tags: CustomProfileTag[]) {
+    setForm(current => ({ ...current, [field]: values, customTags: [...(current.customTags ?? []).filter(tag => tag.field !== field), ...tags] }));
     setError("");
   }
 
@@ -115,8 +121,8 @@ export default function OnboardingPage() {
 
           {step === 2 && <Choices hideLabel label="Tujuan di StudyMatch" name="purposes" options={purposeOptions} selected={form.purposes} onChange={values => updateForm("purposes", values)} />}
           {step === 3 && <Choices hideLabel label="Hobi dan minat" name="hobbies" options={interests} selected={form.hobbies} onChange={values => updateForm("hobbies", values)} />}
-          {step === 4 && <Choices hideLabel label="Ilmu yang dikuasai" name="skills" options={subjects} selected={form.skills} onChange={values => updateForm("skills", values)} />}
-          {step === 5 && <Choices hideLabel label="Ilmu yang ingin dipelajari" name="goals" options={subjects} selected={form.goals} onChange={values => updateForm("goals", values)} />}
+          {step === 4 && <SubjectChoices hideLabel label="Ilmu yang dikuasai" name="skills" options={subjects} selected={form.skills} customTags={form.customTags ?? []} onChange={(values, tags) => updateSubjects("skills", values, tags)} />}
+          {step === 5 && <SubjectChoices hideLabel label="Ilmu yang ingin dipelajari" name="goals" options={subjects} selected={form.goals} customTags={form.customTags ?? []} onChange={(values, tags) => updateSubjects("goals", values, tags)} />}
           {error && <p role="alert" className="mt-4 text-sm text-red-600">{error}</p>}
         </div>
 
