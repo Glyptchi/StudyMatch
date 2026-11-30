@@ -13,7 +13,6 @@ const inputClass = "min-h-12 w-full rounded-2xl border border-input px-4 py-3 te
 export default function RegisterPage() {
   const router = useRouter();
   const [error, setError] = useState("");
-  const [message, setMessage] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   async function register(event: FormEvent<HTMLFormElement>) {
@@ -40,7 +39,6 @@ export default function RegisterPage() {
 
     setIsSubmitting(true);
     setError("");
-    setMessage("");
     try {
       const supabase = createClient();
       const { data: result, error: signUpError } = await supabase.auth.signUp({
@@ -57,7 +55,7 @@ export default function RegisterPage() {
       } else if (result.user) {
         saveProfileName(name);
         if (result.session) router.replace("/onboarding");
-        else setMessage("Account created. Check your email to confirm it, then log in.");
+        else router.replace(`/verify-email?email=${encodeURIComponent(email)}`);
       } else {
         setError("We couldn't create your account. Please try again.");
       }
@@ -71,7 +69,7 @@ export default function RegisterPage() {
   return (
     <div className="px-1 py-3">
       <PageHeading title="Start your learning journey" description="Sign up and find your kind of study partner." />
-      <form onSubmit={register} onChange={() => { setError(""); setMessage(""); }} className="space-y-5">
+      <form onSubmit={register} onChange={() => setError("")} className="space-y-5">
         <div>
           <label htmlFor="name" className="mb-2 block text-sm font-medium">Name</label>
           <input id="name" name="name" autoComplete="name" required maxLength={60} placeholder="Your name" className={inputClass} />
@@ -90,8 +88,7 @@ export default function RegisterPage() {
           <input id="confirm-password" name="confirmPassword" type="password" autoComplete="new-password" required minLength={8} placeholder="Re-enter your password" aria-invalid={error ? true : undefined} aria-describedby={error ? "register-error" : undefined} className={inputClass} />
         </div>
         {error && <p id="register-error" role="alert" className="text-sm text-destructive">{error}</p>}
-        {message && <p role="status" className="text-sm text-primary">{message}</p>}
-        <p id="signup-note" className="text-sm leading-relaxed text-muted-foreground">Your account is securely created with StudyMatch. Email confirmation may be required.</p>
+        <p id="signup-note" className="text-sm leading-relaxed text-muted-foreground">We'll send a confirmation link to your email before you continue.</p>
         <button type="submit" disabled={isSubmitting} aria-describedby="signup-note" className="min-h-12 w-full rounded-2xl bg-accent px-5 py-3 font-semibold text-accent-foreground hover:bg-accent/85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-wait disabled:opacity-60">{isSubmitting ? "Creating account…" : "Sign up"}</button>
         <p className="text-center text-sm text-muted-foreground">Already have an account? <Link href="/login" className="font-medium text-primary underline">Log in</Link></p>
       </form>

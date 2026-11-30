@@ -14,7 +14,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     return <main className="flex min-h-svh justify-center overflow-x-clip bg-muted">{children}</main>;
   }
 
-  const isAuth = pathname === "/login" || pathname === "/register";
+  const isAuth = pathname === "/login" || pathname === "/register" || pathname === "/verify-email";
   const isChatPage = pathname === "/chat";
   const isFixedPage = pathname === "/swipe" || isChatPage;
 
