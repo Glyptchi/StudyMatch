@@ -10,6 +10,7 @@ import { normalizeCustomProfileTags, normalizeSubjectChoices } from "@/lib/custo
 const PROFILE_KEY = "studymatch.profile.v1";
 const PROFILE_NAME_KEY = "studymatch.profile-name.v1";
 export const LIKES_KEY = "studymatch.likes.v1";
+const BLOCKED_STUDENTS_KEY = "studymatch.blocked-students.v1";
 const studentIds = new Set(students.map(student => student.id));
 
 function parseLikes(value: string | null): string[] {
@@ -43,6 +44,28 @@ export function removeLikedStudent(id: string) {
   const likes = parseLikes(read(LIKES_KEY));
   if (!likes.includes(id)) return true;
   return write(LIKES_KEY, JSON.stringify(likes.filter(likedId => likedId !== id)));
+}
+
+function parseBlockedStudentIds(value: string | null): string[] {
+  try {
+    const parsed: unknown = JSON.parse(value ?? "[]");
+    if (!Array.isArray(parsed)) return [];
+    return [...new Set(parsed.filter((id): id is string => typeof id === "string" && studentIds.has(id)))];
+  } catch {
+    return [];
+  }
+}
+
+export function useBlockedStudentIds() {
+  const { value, isReady } = useBrowserValue(BLOCKED_STUDENTS_KEY);
+  return { blockedIds: parseBlockedStudentIds(value), isReady };
+}
+
+export function blockStudent(id: string) {
+  if (!studentIds.has(id)) return false;
+  const blockedIds = parseBlockedStudentIds(read(BLOCKED_STUDENTS_KEY));
+  if (blockedIds.includes(id)) return true;
+  return write(BLOCKED_STUDENTS_KEY, JSON.stringify([...blockedIds, id]));
 }
 
 function text(value: unknown, limit: number) {

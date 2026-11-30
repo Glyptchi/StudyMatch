@@ -7,7 +7,7 @@ import { animate, motion, useMotionValue, useMotionValueEvent, useReducedMotion,
 import { students } from "@/lib/dummy-data";
 import { connectionCopy } from "@/lib/connection-copy";
 import type { ExploreCategory } from "@/lib/explore-categories";
-import { addLikedStudent, getLikedStudentIds, removeLikedStudent } from "@/lib/browser-store";
+import { addLikedStudent, blockStudent, getLikedStudentIds, removeLikedStudent, useBlockedStudentIds } from "@/lib/browser-store";
 import { SwipeProfileContent as ProfileContent } from "@/components/swipe-profile-content";
 import { ProfileDetails } from "@/components/profile-details";
 import { SwipeChatRequest } from "@/components/swipe-chat-request";
@@ -150,6 +150,8 @@ function SwipeDeck({ student, nextStudent, isLeaving, onDecision, onBusyChange, 
 }
 
 export function SwipeCards({ profiles = students, category }: { profiles?: Student[]; category?: ExploreCategory }) {
+  const { blockedIds, isReady: blockedListReady } = useBlockedStudentIds();
+  const availableProfiles = profiles.filter(profile => !blockedIds.includes(profile.id));
   const [index, setIndex] = useState(0);
   const [history, setHistory] = useState<{ index: number; addedLike: boolean }[]>([]);
   const [isLeaving, setIsLeaving] = useState(false);
@@ -158,6 +160,7 @@ export function SwipeCards({ profiles = students, category }: { profiles?: Stude
   const chatButtonRef = useRef<HTMLButtonElement>(null);
   const detailsButtonRef = useRef<HTMLButtonElement>(null);
   const deckRef = useRef<SwipeDeckControls>(null);
+  const pendingBlockIdRef = useRef<string | null>(null);
   const restoreFocusRef = useRef(false);
   const reduceMotion = useReducedMotion();
   const progress = useMotionValue(0);
@@ -169,7 +172,8 @@ export function SwipeCards({ profiles = students, category }: { profiles?: Stude
   const passBackground = useTransform(progress, [-1, 0], ["#000000", BUTTON_BACKGROUND]);
   const bookBackground = useTransform(progress, [0, 1], [BUTTON_BACKGROUND, "#f4a340"]);
   const bookColor = useTransform(progress, [0, 1], ["#ffffff", "#12312d"]);
-  const student = profiles[index];
+  const activeIndex = availableProfiles.length ? index % availableProfiles.length : 0;
+  const student = availableProfiles[activeIndex];
 
   useLayoutEffect(() => {
     progress.jump(0);
@@ -179,13 +183,36 @@ export function SwipeCards({ profiles = students, category }: { profiles?: Stude
     }
   }, [index, progress]);
 
+  if (!blockedListReady) return <div role="status" className="mx-auto flex min-h-64 w-full max-w-[480px] flex-1 items-center justify-center rounded-3xl bg-[#12312d] text-sm text-white">Loading profiles…</div>;
+  if (!student) return <div className="mx-auto flex min-h-64 w-full max-w-[480px] flex-1 flex-col items-center justify-center rounded-3xl bg-[#12312d] px-6 text-center text-white"><h2 className="text-xl font-bold">No profiles to show</h2><p className="mt-2 text-sm text-white/75">There are no available profiles in this feed right now.</p></div>;
+
   function handleDecision(liked: boolean, restoreFocus: boolean) {
     restoreFocusRef.current = restoreFocus;
+    const blockingThisStudent = pendingBlockIdRef.current === student.id;
+    pendingBlockIdRef.current = null;
+    if (blockingThisStudent && blockStudent(student.id)) {
+      removeLikedStudent(student.id);
+      setHistory([]);
+      setIndex((activeIndex + 1) % availableProfiles.length);
+      setIsLeaving(false);
+      return;
+    }
     const wasLiked = getLikedStudentIds().includes(student.id);
     const saved = !liked || addLikedStudent(student.id);
-    setHistory(current => [...current, { index, addedLike: liked && saved && !wasLiked }]);
-    setIndex(current => (current + 1) % profiles.length);
+    setHistory(current => [...current, { index: activeIndex, addedLike: liked && saved && !wasLiked }]);
+    setIndex((activeIndex + 1) % availableProfiles.length);
     setIsLeaving(false);
+  }
+
+  function handleBlockCurrentStudent() {
+    pendingBlockIdRef.current = student.id;
+    setDetailsOpen(false);
+    void deckRef.current?.choose(false);
+  }
+
+  function handleReportCurrentStudent() {
+    setDetailsOpen(false);
+    void deckRef.current?.choose(false);
   }
 
   function handleMessageSent() {
@@ -196,7 +223,8 @@ export function SwipeCards({ profiles = students, category }: { profiles?: Stude
   function undoSwipe() {
     const previous = history.at(-1);
     if (!previous || isLeaving) return;
-    const previousStudent = profiles[previous.index];
+    const previousStudent = availableProfiles[previous.index];
+    if (!previousStudent) return;
     if (previous.addedLike && !removeLikedStudent(previousStudent.id)) {
       return;
     }
@@ -207,7 +235,7 @@ export function SwipeCards({ profiles = students, category }: { profiles?: Stude
 
   return (
     <div className="relative isolate mx-auto flex min-h-0 w-full max-w-[480px] flex-1 flex-col overflow-hidden bg-[#12312d] lg:rounded-3xl">
-      <SwipeDeck key={student.id} ref={deckRef} student={student} nextStudent={profiles[(index + 1) % profiles.length]} isLeaving={isLeaving} onDecision={handleDecision} onBusyChange={setIsLeaving} onOpenDetails={() => setDetailsOpen(true)} progress={progress} />
+      <SwipeDeck key={student.id} ref={deckRef} student={student} nextStudent={availableProfiles[(activeIndex + 1) % availableProfiles.length]} isLeaving={isLeaving} onDecision={handleDecision} onBusyChange={setIsLeaving} onOpenDetails={() => setDetailsOpen(true)} progress={progress} />
       <div className="pointer-events-none absolute inset-x-0 top-0 z-20 h-28 bg-linear-to-b from-[#12312d]/60 to-transparent" aria-hidden="true" />
       {category && <div className="absolute inset-x-0 top-0 z-20 flex items-center justify-between gap-3 px-5 py-4 text-white">
         <Link href="/explore" className="min-w-0 rounded-full border border-white/20 bg-[#12312d]/50 px-3 py-2 text-sm font-semibold backdrop-blur-sm focus-visible:outline-2 focus-visible:outline-white"><span className="sr-only">Explore: </span>{category.title}</Link><Link href="/swipe" className="flex min-h-11 shrink-0 items-center gap-1.5 rounded-full bg-[#12312d]/50 px-3 text-sm font-medium backdrop-blur-sm focus-visible:outline-2 focus-visible:outline-white" aria-label="Show all profiles">All<X size={16} aria-hidden="true" /></Link>
@@ -222,7 +250,7 @@ export function SwipeCards({ profiles = students, category }: { profiles?: Stude
         <button ref={detailsButtonRef} type="button" onClick={() => deckRef.current?.openDetails()} disabled={isLeaving} aria-haspopup="dialog" aria-expanded={detailsOpen} className="flex min-h-11 items-center gap-1.5 rounded-full px-5 text-sm font-semibold text-white/90 focus-visible:outline-2 focus-visible:outline-white disabled:opacity-50"><ChevronUp size={17} aria-hidden="true" />View profile</button>
         <p id="swipe-instructions" className="sr-only">Swipe right to show interest, left to pass, or up to view the full profile. You can also use the buttons or arrow keys.</p>
       </div>
-      <ProfileDetails profile={{ ...student, school: student.university }} open={detailsOpen} onOpenChange={setDetailsOpen} returnFocusRef={detailsButtonRef} actions={<div className="flex gap-3"><button type="button" onClick={() => { setDetailsOpen(false); void deckRef.current?.choose(false); }} className="flex min-h-12 flex-1 items-center justify-center gap-2 rounded-full border border-border text-sm font-semibold"><X size={19} aria-hidden="true" />{connectionCopy.pass}</button><button type="button" onClick={() => { setDetailsOpen(false); void deckRef.current?.choose(true); }} className="flex min-h-12 flex-1 items-center justify-center gap-2 rounded-full bg-accent px-4 text-sm font-semibold text-accent-foreground"><BookOpen size={20} aria-hidden="true" />{connectionCopy.interested}</button></div>} />
+      <ProfileDetails profile={{ ...student, school: student.university }} open={detailsOpen} onOpenChange={setDetailsOpen} returnFocusRef={detailsButtonRef} onBlock={handleBlockCurrentStudent} onReport={handleReportCurrentStudent} actions={<div className="flex gap-3"><button type="button" onClick={() => { setDetailsOpen(false); void deckRef.current?.choose(false); }} className="flex min-h-12 flex-1 items-center justify-center gap-2 rounded-full border border-border text-sm font-semibold"><X size={19} aria-hidden="true" />{connectionCopy.pass}</button><button type="button" onClick={() => { setDetailsOpen(false); void deckRef.current?.choose(true); }} className="flex min-h-12 flex-1 items-center justify-center gap-2 rounded-full bg-accent px-4 text-sm font-semibold text-accent-foreground"><BookOpen size={20} aria-hidden="true" />{connectionCopy.interested}</button></div>} />
       <SwipeChatRequest key={`chat-${student.id}`} student={student} open={chatOpen} onOpenChange={setChatOpen} onSent={handleMessageSent} returnFocusRef={chatButtonRef} />
     </div>
   );

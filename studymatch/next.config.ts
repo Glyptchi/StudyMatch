@@ -11,7 +11,10 @@ const nextConfig: NextConfig = {
         .map(network => network.address)
     : [],
   async redirects() {
-    return [{ source: "/like", destination: "/interests", permanent: false }];
+    return [
+      { source: "/like", destination: "/matches", permanent: false },
+      { source: "/interests", destination: "/matches", permanent: false },
+    ];
   },
   /* config options here */
   experimental: {

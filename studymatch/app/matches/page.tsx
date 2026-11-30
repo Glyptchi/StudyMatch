@@ -6,7 +6,7 @@ import { incomingInterests } from "@/lib/dummy-data";
 import { connectionCopy } from "@/lib/connection-copy";
 import { profileLabel } from "@/lib/profile-labels";
 
-export default function InterestsPage() {
+export default function MatchesPage() {
   return (
     <>
       <PageHeading title={connectionCopy.matchesTitle} description="People who have swiped right on your profile." />
