@@ -18,21 +18,21 @@ export default function ProfilPage() {
   return (
     <div className="mx-auto max-w-5xl">
       <div className="mb-9 flex items-center justify-between">
-        <h1 className="text-lg font-semibold">Profil saya</h1>
+        <h1 className="text-lg font-semibold">My profile</h1>
       </div>
-      {!isReady ? <LoadingState label="Memuat profil…" /> : (
+      {!isReady ? <LoadingState label="Loading profile…" /> : (
         <div className="flex flex-col items-center pb-8 text-center">
           <div className="relative">
             <div className="relative flex size-40 items-center justify-center overflow-hidden rounded-full border-4 border-card bg-secondary text-5xl font-bold text-secondary-foreground ring-4 ring-primary ring-offset-4 ring-offset-card lg:size-48 lg:text-6xl">
-              {profile.photo ? <Image src={profile.photo} alt={`Foto profil ${profile.name || "kamu"}`} fill sizes="192px" unoptimized className="object-cover object-[50%_20%]" /> : profile.name ? getInitials(profile.name) : <UserRound size={64} strokeWidth={1.5} aria-hidden="true" />}
+              {profile.photo ? <Image src={profile.photo} alt={`Profile photo of ${profile.name || "you"}`} fill sizes="192px" unoptimized className="object-cover object-[50%_20%]" /> : profile.name ? getInitials(profile.name) : <UserRound size={64} strokeWidth={1.5} aria-hidden="true" />}
             </div>
           </div>
-          <h2 className="mt-7 max-w-full text-3xl font-bold tracking-tight wrap-anywhere">{profile.name || "Lengkapi profilmu"}{age !== null && <span className="font-normal text-muted-foreground">, {age}</span>}</h2>
+          <h2 className="mt-7 max-w-full text-3xl font-bold tracking-tight wrap-anywhere">{profile.name || "Complete your profile"}{age !== null && <span className="font-normal text-muted-foreground">, {age}</span>}</h2>
           {education && <p className="mt-3 max-w-full text-sm leading-relaxed text-muted-foreground wrap-anywhere">{education}</p>}
-          <div role="group" aria-label="Aksi profil" className="mt-7 grid w-full max-w-xs grid-cols-3 items-end gap-4">
-            <div className="flex flex-col items-center"><Link href="/profil/pratinjau" aria-label="Atur preview" className="flex size-14 items-center justify-center rounded-full border border-border bg-card text-primary shadow-sm hover:bg-secondary/30"><ImageIcon size={25} aria-hidden="true" /></Link><span className="mt-2 min-h-10 text-sm font-medium">Atur preview</span></div>
-            <div className="flex flex-col items-center"><Link href="/profil/edit" aria-label="Edit profil" className="flex size-20 items-center justify-center rounded-full bg-accent text-accent-foreground shadow-lg shadow-accent/20 hover:bg-accent/85"><Pencil size={32} aria-hidden="true" /></Link><span className="mt-2 min-h-10 text-sm font-semibold">Edit profil</span></div>
-            <div className="flex flex-col items-center"><AddMediaButton storyCount={profile.stories.length} ariaLabel="Tambah media" className="flex size-14 items-center justify-center rounded-full bg-secondary text-secondary-foreground shadow-sm hover:bg-secondary/70"><Camera size={25} aria-hidden="true" /></AddMediaButton><span className="mt-2 min-h-10 text-sm font-medium">Tambah media</span></div>
+          <div role="group" aria-label="Profile actions" className="mt-7 grid w-full max-w-xs grid-cols-3 items-end gap-4">
+            <div className="flex flex-col items-center"><Link href="/profil/pratinjau" aria-label="Edit preview" className="flex size-14 items-center justify-center rounded-full border border-border bg-card text-primary shadow-sm hover:bg-secondary/30"><ImageIcon size={25} aria-hidden="true" /></Link><span className="mt-2 min-h-10 text-sm font-medium">Edit preview</span></div>
+            <div className="flex flex-col items-center"><Link href="/profil/edit" aria-label="Edit profile" className="flex size-20 items-center justify-center rounded-full bg-accent text-accent-foreground shadow-lg shadow-accent/20 hover:bg-accent/85"><Pencil size={32} aria-hidden="true" /></Link><span className="mt-2 min-h-10 text-sm font-semibold">Edit profile</span></div>
+            <div className="flex flex-col items-center"><AddMediaButton storyCount={profile.stories.length} ariaLabel="Add media" className="flex size-14 items-center justify-center rounded-full bg-secondary text-secondary-foreground shadow-sm hover:bg-secondary/70"><Camera size={25} aria-hidden="true" /></AddMediaButton><span className="mt-2 min-h-10 text-sm font-medium">Add media</span></div>
           </div>
         </div>
       )}

@@ -1,12 +1,13 @@
 // Shared labels for interest, opening messages, and reply-based matches.
 export const connectionCopy = {
-  interested: "Tertarik",
-  pass: "Lewati",
-  interestsTitle: "Tertarik padamu",
-  opening: "Pesan pembuka",
-  sendOpening: "Kirim pesan pembuka",
-  waiting: "Menunggu balasan",
+  interested: "Show interest",
+  interestedTab: "Interested",
+  pass: "Pass",
+  interestsTitle: "Interested in you",
+  opening: "Opening message",
+  sendOpening: "Send an opening message",
+  waiting: "Waiting for a reply",
   match: "Match",
-  matchedTitle: "Kalian match!",
-  matchedDescription: "Yuk, mulai belajar bareng.",
+  matchedTitle: "It's a match!",
+  matchedDescription: "Start learning together.",
 } as const;

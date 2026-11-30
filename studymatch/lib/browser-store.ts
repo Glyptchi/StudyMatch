@@ -63,7 +63,7 @@ function parseStories(value: unknown): ProfileStory[] {
     const id = text(entry.id, 80) || `story-${index}`;
     if (ids.has(id)) return [];
     ids.add(id);
-    return [{ id, photo, title: text(entry.title, 80) || "Cerita baru", caption: text(entry.caption, 240), category: storyCategories.includes(entry.category) ? entry.category : "Pengalaman" }];
+    return [{ id, photo, title: text(entry.title, 80) || "New story", caption: text(entry.caption, 240), category: storyCategories.includes(entry.category) ? entry.category : "Pengalaman" }];
   }).slice(0, MAX_PROFILE_STORIES);
 }
 

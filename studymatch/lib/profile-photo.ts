@@ -8,15 +8,15 @@ export function normalizeProfilePhoto(value: unknown): string {
 }
 
 export async function prepareProfilePhoto(file: File, { maxDimension = 1200, maxLength = MAX_PHOTO_LENGTH, quality = 0.82 } = {}): Promise<string> {
-  if (!PHOTO_TYPES.includes(file.type)) throw new Error("Pilih foto berformat JPG, PNG, atau WebP.");
-  if (file.size > MAX_FILE_SIZE) throw new Error("Ukuran foto maksimal 10 MB. Pilih foto yang lebih kecil, ya.");
+  if (!PHOTO_TYPES.includes(file.type)) throw new Error("Choose a JPG, PNG, or WebP photo.");
+  if (file.size > MAX_FILE_SIZE) throw new Error("Photos must be 10 MB or smaller. Please choose a smaller photo.");
 
   const url = URL.createObjectURL(file);
   try {
     const image = new Image();
     await new Promise<void>((resolve, reject) => {
       image.onload = () => resolve();
-      image.onerror = () => reject(new Error("Foto tidak bisa dibaca. Coba pilih foto lain."));
+      image.onerror = () => reject(new Error("Couldn't read the photo. Please choose another."));
       image.src = url;
     });
     let scale = Math.min(1, maxDimension / Math.max(image.naturalWidth, image.naturalHeight));
@@ -25,7 +25,7 @@ export async function prepareProfilePhoto(file: File, { maxDimension = 1200, max
       canvas.width = Math.max(1, Math.round(image.naturalWidth * scale));
       canvas.height = Math.max(1, Math.round(image.naturalHeight * scale));
       const context = canvas.getContext("2d");
-      if (!context) throw new Error("Foto belum bisa diproses di browser ini.");
+      if (!context) throw new Error("Couldn't process the photo in this browser.");
       context.fillStyle = "#ffffff";
       context.fillRect(0, 0, canvas.width, canvas.height);
       context.drawImage(image, 0, 0, canvas.width, canvas.height);
@@ -33,7 +33,7 @@ export async function prepareProfilePhoto(file: File, { maxDimension = 1200, max
       if (photo.length <= maxLength && normalizeProfilePhoto(photo)) return photo;
       scale *= 0.8;
     }
-    throw new Error("Foto masih terlalu besar. Coba pilih foto lain.");
+    throw new Error("The photo is still too large. Please choose another.");
   } finally {
     URL.revokeObjectURL(url);
   }

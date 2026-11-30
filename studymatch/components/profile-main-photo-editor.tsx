@@ -10,11 +10,11 @@ export function ProfileMainPhotoEditor({ photo, storyCount }: { photo: string; s
   const [error, setError] = useState("");
   return (
     <section id="photo" className="space-y-4 pb-7">
-      <div className="flex items-center justify-between gap-3"><h2 className="text-lg font-semibold">Foto utama Swipe</h2><span className="text-sm text-muted-foreground">{photo ? 1 : 0} / 1 foto</span></div>
-      <p className="text-sm leading-relaxed text-muted-foreground">Foto utama terpisah dari galeri cerita. Foto ini tampil di kartu Swipe dan avatar profilmu.</p>
+      <div className="flex items-center justify-between gap-3"><h2 className="text-lg font-semibold">Main Swipe photo</h2><span className="text-sm text-muted-foreground">{photo ? 1 : 0} / 1 photo</span></div>
+      <p className="text-sm leading-relaxed text-muted-foreground">Your main photo is separate from your stories. It appears on your Swipe card and profile avatar.</p>
       <div className="flex items-start gap-5">
-        <div className="relative flex h-44 w-32 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-secondary text-primary">{photo ? <Image src={photo} alt="Foto utama Swipe kamu" fill sizes="128px" unoptimized className="object-cover object-[50%_20%]" /> : <Camera size={36} strokeWidth={1.5} aria-hidden="true" />}</div>
-        <div className="min-w-0 flex-1"><AddMediaButton kind="photo" storyCount={storyCount} className="inline-flex min-h-11 items-center justify-center rounded-2xl bg-secondary px-4 py-3 text-sm font-semibold text-secondary-foreground">{photo ? "Ganti foto" : "Tambah foto"}</AddMediaButton>{photo && <button type="button" onClick={() => { if (!saveProfileMedia({ photo: "" })) setError("Foto belum bisa dihapus. Coba lagi, ya."); else setError(""); }} className="mt-3 block min-h-11 text-sm font-semibold text-muted-foreground underline underline-offset-4">Hapus foto utama</button>}</div>
+        <div className="relative flex h-44 w-32 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-secondary text-primary">{photo ? <Image src={photo} alt="Your main Swipe photo" fill sizes="128px" unoptimized className="object-cover object-[50%_20%]" /> : <Camera size={36} strokeWidth={1.5} aria-hidden="true" />}</div>
+        <div className="min-w-0 flex-1"><AddMediaButton kind="photo" storyCount={storyCount} className="inline-flex min-h-11 items-center justify-center rounded-2xl bg-secondary px-4 py-3 text-sm font-semibold text-secondary-foreground">{photo ? "Change photo" : "Add photo"}</AddMediaButton>{photo && <button type="button" onClick={() => { if (!saveProfileMedia({ photo: "" })) setError("Couldn't delete the photo. Please try again."); else setError(""); }} className="mt-3 block min-h-11 text-sm font-semibold text-muted-foreground underline underline-offset-4">Remove main photo</button>}</div>
       </div>
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
     </section>

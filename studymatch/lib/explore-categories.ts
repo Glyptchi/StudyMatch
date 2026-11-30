@@ -1,17 +1,17 @@
 export const exploreCategories = [
-  { slug: "partner-belajar", title: "Partner belajar", tags: ["Partner belajar"] },
-  { slug: "akademik", title: "Akademik", tags: ["Belajar akademik", "Persiapan ujian", "Matematika", "Algoritma"] },
-  { slug: "riset", title: "Riset", tags: ["Skripsi & riset", "Riset", "Penelitian"] },
-  { slug: "teknologi", title: "Teknologi", tags: ["Teknologi", "Robotika", "Data Science", "SQL"] },
-  { slug: "desain", title: "Desain", tags: ["Desain", "Desain Grafis", "Figma"] },
-  { slug: "musik", title: "Musik", tags: ["Musik"] },
+  { slug: "partner-belajar", title: "Study partners", tags: ["Partner belajar"] },
+  { slug: "akademik", title: "Academic", tags: ["Belajar akademik", "Persiapan ujian", "Matematika", "Algoritma"] },
+  { slug: "riset", title: "Research", tags: ["Skripsi & riset", "Riset", "Penelitian"] },
+  { slug: "teknologi", title: "Technology", tags: ["Teknologi", "Robotika", "Data Science", "SQL"] },
+  { slug: "desain", title: "Design", tags: ["Desain", "Desain Grafis", "Figma"] },
+  { slug: "musik", title: "Music", tags: ["Musik"] },
   { slug: "social", title: "Social", tags: ["Social", "Networking", "Berbagi ilmu", "Public Speaking"] },
   { slug: "programming", title: "Programming", tags: ["Programming", "SQL", "Algoritma"] },
-  { slug: "menulis", title: "Menulis", tags: ["Menulis"] },
-  { slug: "bisnis", title: "Bisnis", tags: ["Bisnis", "Kewirausahaan"] },
-  { slug: "olahraga", title: "Olahraga", tags: ["Olahraga"] },
-  { slug: "sejarah", title: "Sejarah", tags: ["Sejarah"] },
-  { slug: "self-improvement", title: "Self improvement", tags: ["Self improvement"] },
+  { slug: "menulis", title: "Writing", tags: ["Menulis"] },
+  { slug: "bisnis", title: "Business", tags: ["Bisnis", "Kewirausahaan"] },
+  { slug: "olahraga", title: "Sports", tags: ["Olahraga"] },
+  { slug: "sejarah", title: "History", tags: ["Sejarah"] },
+  { slug: "self-improvement", title: "Self-improvement", tags: ["Self improvement"] },
 ] as const;
 
 export type ExploreCategory = (typeof exploreCategories)[number];

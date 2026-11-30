@@ -16,7 +16,7 @@ const allowedTypes = new Set([...imageTypes, ...Object.values(documentTypes)]);
 
 export type ChatAttachment = { id: string; name: string; type: string; size: number; kind: "image" | "document" };
 export type PreparedChatAttachment = { attachment: ChatAttachment; blob: Blob };
-const safeName = (name: string) => name.replace(/[\x00-\x1f\x7f/\\]/g, "").trim().slice(0, 160) || "Lampiran";
+const safeName = (name: string) => name.replace(/[\x00-\x1f\x7f/\\]/g, "").trim().slice(0, 160) || "Attachment";
 
 export function normalizeChatAttachments(value: unknown): ChatAttachment[] {
   if (!Array.isArray(value)) return [];
@@ -39,8 +39,8 @@ export function formatChatFileSize(size: number) {
 }
 
 export async function prepareChatAttachment(file: File): Promise<PreparedChatAttachment> {
-  if (!file.size) throw new Error("File kosong. Pilih file lain, ya.");
-  if (file.size > MAX_CHAT_FILE_SIZE) throw new Error("Ukuran setiap lampiran maksimal 10 MB.");
+  if (!file.size) throw new Error("This file is empty. Please choose another.");
+  if (file.size > MAX_CHAT_FILE_SIZE) throw new Error("Each attachment must be 10 MB or smaller.");
   let blob: Blob;
   let name = safeName(file.name);
   const kind = imageTypes.has(file.type) ? "image" : "document";
@@ -52,7 +52,7 @@ export async function prepareChatAttachment(file: File): Promise<PreparedChatAtt
   } else {
     const extension = file.name.split(".").at(-1)?.toLowerCase() ?? "";
     const type = documentTypes[extension];
-    if (!type) throw new Error("Pilih foto JPG/PNG/WebP, PDF, dokumen Office, TXT, CSV, RTF, atau OpenDocument.");
+    if (!type) throw new Error("Choose JPG/PNG/WebP photos, PDF, Office documents, TXT, CSV, RTF, or OpenDocument files.");
     blob = new Blob([file], { type });
   }
   const id = `attachment-${globalThis.crypto?.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`}`;
@@ -63,7 +63,7 @@ let database: Promise<IDBDatabase> | undefined;
 function openDatabase(): Promise<IDBDatabase> {
   if (database) return database;
   database = new Promise<IDBDatabase>((resolve, reject) => {
-    if (typeof indexedDB === "undefined") { reject(new Error("Penyimpanan lampiran tidak tersedia di browser ini.")); return; }
+    if (typeof indexedDB === "undefined") { reject(new Error("Attachment storage isn't available in this browser.")); return; }
     const request = indexedDB.open("studymatch.attachments.v1", 1);
     request.onupgradeneeded = () => request.result.createObjectStore("files");
     request.onsuccess = () => {
@@ -72,7 +72,7 @@ function openDatabase(): Promise<IDBDatabase> {
       resolve(db);
     };
     request.onerror = () => reject(request.error);
-    request.onblocked = () => reject(new Error("Penyimpanan lampiran sedang digunakan. Tutup tab StudyMatch lain, lalu coba lagi."));
+    request.onblocked = () => reject(new Error("Attachment storage is busy. Close other StudyMatch tabs, then try again."));
   }).catch(error => { database = undefined; throw error; });
   return database;
 }
@@ -83,7 +83,7 @@ export async function saveChatAttachmentFiles(files: PreparedChatAttachment[]) {
     const transaction = db.transaction("files", "readwrite");
     for (const file of files) transaction.objectStore("files").put(file.blob, file.attachment.id);
     transaction.oncomplete = () => resolve();
-    transaction.onabort = () => reject(transaction.error ?? new Error("Lampiran belum bisa disimpan."));
+    transaction.onabort = () => reject(transaction.error ?? new Error("Couldn't save the attachment."));
     transaction.onerror = () => reject(transaction.error);
   });
 }

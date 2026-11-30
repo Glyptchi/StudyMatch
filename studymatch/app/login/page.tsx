@@ -16,8 +16,8 @@ export default function LoginPage() {
   return (
     <div className="flex min-h-full flex-col justify-center px-1 py-3">
       <PageHeading
-        title="Selamat datang kembali!"
-        description="Masuk dan temukan teman untuk belajar bareng."
+        title="Welcome back!"
+        description="Log in and find someone to learn with."
       />
       <form onSubmit={login} className="space-y-5">
         <div>
@@ -28,7 +28,7 @@ export default function LoginPage() {
             type="email"
             autoComplete="username"
             required
-            placeholder="nama@example.com"
+            placeholder="you@example.com"
             className="min-h-12 w-full rounded-2xl border border-input px-4 py-3 text-base focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           />
         </div>
@@ -40,21 +40,21 @@ export default function LoginPage() {
             type="password"
             autoComplete="current-password"
             required
-            placeholder="Isi password dummy"
+            placeholder="Enter a demo password"
             className="min-h-12 w-full rounded-2xl border border-input px-4 py-3 text-base focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           />
         </div>
         <p id="demo-note" className="text-sm leading-relaxed text-muted-foreground">
-          Mode demo: gunakan email berformat valid dan password dummy apa saja. Data tidak dikirim atau disimpan.
+          Demo mode: use a valid email format and any demo password. Your login details are not sent or stored.
         </p>
         <button
           type="submit"
           aria-describedby="demo-note"
           className="min-h-12 w-full rounded-2xl bg-primary px-5 py-3 font-semibold text-primary-foreground hover:bg-primary/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
         >
-          Masuk
+          Log in
         </button>
-        <p className="text-center text-sm text-muted-foreground">Belum punya akun? <Link href="/register" className="font-medium text-primary underline">Daftar</Link></p>
+        <p className="text-center text-sm text-muted-foreground">New to StudyMatch? <Link href="/register" className="font-medium text-primary underline">Sign up</Link></p>
       </form>
     </div>
   );

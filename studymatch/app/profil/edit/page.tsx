@@ -35,12 +35,12 @@ function ProfileEditor({ profile }: { profile: Profile }) {
   function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!draft.name.trim()) {
-      setError("Isi namamu dulu, ya.");
+      setError("Please enter your name.");
       document.getElementById("name")?.focus();
       return;
     }
     if (!saveProfile({ ...profile, ...draft })) {
-      setError("Profil belum bisa disimpan di browser. Coba lagi, ya.");
+      setError("Your profile couldn't be saved in this browser. Please try again.");
       return;
     }
     router.push("/profil");
@@ -53,29 +53,29 @@ function ProfileEditor({ profile }: { profile: Profile }) {
         <ProfileStoriesEditor stories={profile.stories} />
         <section className="space-y-5 py-7">
           <div>
-            <label htmlFor="name" className="mb-2 block text-sm font-semibold">Nama panggilan</label>
-            <input id="name" name="name" value={draft.name} onChange={event => update("name", event.target.value)} required maxLength={60} autoComplete="given-name" placeholder="Kamu ingin dipanggil siapa?" className={inputClass} />
+            <label htmlFor="name" className="mb-2 block text-sm font-semibold">Preferred name</label>
+            <input id="name" name="name" value={draft.name} onChange={event => update("name", event.target.value)} required maxLength={60} autoComplete="given-name" placeholder="What should we call you?" className={inputClass} />
           </div>
           <div>
-            <label htmlFor="bio" className="mb-2 block text-sm font-semibold">Tentang aku <span className="font-normal text-muted-foreground">(opsional)</span></label>
-            <textarea id="bio" name="bio" value={draft.bio} onChange={event => update("bio", event.target.value)} maxLength={300} rows={4} placeholder="Ceritakan dirimu dan teman belajar seperti apa yang kamu cari." aria-describedby="bio-count" className={`${inputClass} resize-y leading-relaxed`} />
+            <label htmlFor="bio" className="mb-2 block text-sm font-semibold">About me <span className="font-normal text-muted-foreground">(optional)</span></label>
+            <textarea id="bio" name="bio" value={draft.bio} onChange={event => update("bio", event.target.value)} maxLength={300} rows={4} placeholder="Tell us about yourself and the kind of study partner you're looking for." aria-describedby="bio-count" className={`${inputClass} resize-y leading-relaxed`} />
             <p id="bio-count" className="mt-2 text-right text-sm text-muted-foreground">{draft.bio.length}/300</p>
           </div>
         </section>
         <section id="education" className="space-y-3 py-6">
-          <h2 className="text-lg font-semibold">Pendidikan</h2>
+          <h2 className="text-lg font-semibold">Education</h2>
           <EducationFields value={draft} onChange={(education: EducationValue) => { setDraft(current => ({ ...current, ...education })); setError(""); }} />
         </section>
-        <section className="py-7"><ProfileChoices label="Tujuan di StudyMatch" name="purposes" options={purposeOptions} selected={draft.purposes} onChange={values => update("purposes", values)} /></section>
-        <section className="py-7"><ProfileChoices label="Hobi & minat" name="hobbies" options={hobbyOptions} selected={draft.hobbies} onChange={values => update("hobbies", values)} /></section>
-        <section className="py-7"><SubjectChoices label="Yang bisa aku bantu" name="skills" options={subjectOptions} selected={draft.skills} customTags={draft.customTags ?? []} onChange={(values, tags) => updateSubjects("skills", values, tags)} /></section>
-        <section className="py-7"><SubjectChoices label="Ingin belajar" name="goals" options={subjectOptions} selected={draft.goals} customTags={draft.customTags ?? []} onChange={(values, tags) => updateSubjects("goals", values, tags)} /></section>
+        <section className="py-7"><ProfileChoices label="Goals on StudyMatch" name="purposes" options={purposeOptions} selected={draft.purposes} onChange={values => update("purposes", values)} /></section>
+        <section className="py-7"><ProfileChoices label="Hobbies & interests" name="hobbies" options={hobbyOptions} selected={draft.hobbies} onChange={values => update("hobbies", values)} /></section>
+        <section className="py-7"><SubjectChoices label="I can help with" name="skills" options={subjectOptions} selected={draft.skills} customTags={draft.customTags ?? []} onChange={(values, tags) => updateSubjects("skills", values, tags)} /></section>
+        <section className="py-7"><SubjectChoices label="I want to learn" name="goals" options={subjectOptions} selected={draft.goals} customTags={draft.customTags ?? []} onChange={(values, tags) => updateSubjects("goals", values, tags)} /></section>
       </div>
       <div className="border-t border-border bg-card pt-4 pb-2">
         {error && <p role="alert" className="mb-3 text-sm text-destructive">{error}</p>}
         <div className="flex gap-3">
-          <Link href="/profil" className="inline-flex min-h-12 items-center justify-center rounded-2xl border border-input px-5 text-sm font-semibold hover:bg-background">Batal</Link>
-          <button type="submit" className="min-h-12 flex-1 rounded-2xl bg-accent px-5 py-3 font-semibold text-accent-foreground hover:bg-accent/85">Simpan perubahan</button>
+          <Link href="/profil" className="inline-flex min-h-12 items-center justify-center rounded-2xl border border-input px-5 text-sm font-semibold hover:bg-background">Cancel</Link>
+          <button type="submit" className="min-h-12 flex-1 rounded-2xl bg-accent px-5 py-3 font-semibold text-accent-foreground hover:bg-accent/85">Save changes</button>
         </div>
       </div>
     </form>
@@ -87,10 +87,10 @@ export default function EditProfilPage() {
   return (
     <div className="mx-auto max-w-2xl">
       <div className="mb-4 flex items-center justify-between gap-3">
-        <h1 id="edit-profile-title" className="text-2xl font-bold tracking-tight lg:text-3xl">Edit profil</h1>
-        <button type="submit" form="edit-profile-form" disabled={!isReady} className="min-h-11 px-3 text-sm font-semibold text-primary">Selesai</button>
+        <h1 id="edit-profile-title" className="text-2xl font-bold tracking-tight lg:text-3xl">Edit profile</h1>
+        <button type="submit" form="edit-profile-form" disabled={!isReady} className="min-h-11 px-3 text-sm font-semibold text-primary">Done</button>
       </div>
-      {isReady ? <ProfileEditor profile={profile} /> : <LoadingState label="Memuat profil…" />}
+      {isReady ? <ProfileEditor profile={profile} /> : <LoadingState label="Loading profile…" />}
     </div>
   );
 }

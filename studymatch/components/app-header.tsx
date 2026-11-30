@@ -8,7 +8,7 @@ export function StudyMatchLogo() {
 export function AppHeader() {
   return (
     <header data-app-header className="relative z-50 flex h-14 shrink-0 items-center justify-center border-b border-border bg-card px-5 lg:h-16 lg:px-8">
-      <Link href="/" aria-label="StudyMatch beranda" className="inline-flex min-h-11 items-center rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"><StudyMatchLogo /></Link>
+      <Link href="/" aria-label="StudyMatch home" className="inline-flex min-h-11 items-center rounded-sm focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"><StudyMatchLogo /></Link>
     </header>
   );
 }

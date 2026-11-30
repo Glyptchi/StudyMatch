@@ -17,14 +17,14 @@ const geistMono = Geist_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "StudyMatch | Teman Belajar",
-  description: "Temukan teman dan kelompok belajar dengan minat yang sama.",
+  title: "StudyMatch | Find Your Study Partner",
+  description: "Find study partners and groups who share your interests.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html
-      lang="id"
+      lang="en"
       className={cn("h-full", "antialiased", geistSans.variable, geistMono.variable, "font-sans", figtree.variable)}
     >
       <body className="min-h-full flex flex-col bg-background text-foreground">

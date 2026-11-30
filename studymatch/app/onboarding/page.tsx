@@ -17,12 +17,12 @@ const initialForm: OnboardingForm = {
 };
 
 const steps = [
-  { label: "Data diri", title: "Kenalan dulu, yuk!", description: "Mulai dari hal sederhana. Kamu ingin dipanggil siapa?", icon: UserRound },
-  { label: "Pendidikan", title: "Lagi belajar di mana?", description: "Ceritakan sedikit tentang perjalanan pendidikanmu.", icon: GraduationCap },
-  { label: "Tujuan bergabung", title: "Tujuanmu di sini apa?", description: "Temukan teman yang sejalan dengan tujuanmu di StudyMatch.", icon: Target },
-  { label: "Hobi & minat", title: "Apa yang kamu suka?", description: "Teman belajar juga bisa berawal dari hobi yang sama.", icon: Heart },
-  { label: "Kemampuan", title: "Kamu jago apa?", description: "Nggak harus ahli. Pilih hal yang sudah cukup kamu pahami.", icon: Sparkles },
-  { label: "Minat belajar", title: "Mau belajar apa?", description: "Pilih hal yang ingin kamu pelajari bareng teman barumu.", icon: BookOpen },
+  { label: "About you", title: "Let's get to know you!", description: "Let's start simple. What should we call you?", icon: UserRound },
+  { label: "Education", title: "Where are you studying?", description: "Tell us a little about your education.", icon: GraduationCap },
+  { label: "Your goals", title: "What brings you here?", description: "Find people who share your goals on StudyMatch.", icon: Target },
+  { label: "Hobbies & interests", title: "What are you into?", description: "A shared hobby can be the start of a great study partnership.", icon: Heart },
+  { label: "Skills", title: "What are you good at?", description: "You don't have to be an expert. Pick subjects you're comfortable with.", icon: Sparkles },
+  { label: "Learning interests", title: "What would you like to learn?", description: "Choose what you'd like to learn with your new study partner.", icon: BookOpen },
 ];
 const inputClass = "min-h-12 w-full min-w-0 rounded-2xl border border-input bg-card px-4 py-3 text-base text-foreground outline-none transition-colors placeholder:text-muted-foreground focus:border-primary focus:ring-2 focus:ring-primary/15";
 
@@ -61,17 +61,17 @@ export default function OnboardingPage() {
   function next(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (step === 0 && !form.name.trim()) {
-      setError("Isi nama panggilanmu dulu, ya.");
+      setError("Please enter your preferred name.");
       return;
     }
     if (step === 0 && (age === null || age < 0)) {
-      setError("Isi tanggal lahir yang valid dan tidak melebihi hari ini.");
+      setError("Enter a valid date of birth that isn't in the future.");
       return;
     }
     setError("");
     if (step === steps.length - 1) {
       if (!saveProfile({ ...profile, ...form })) {
-        setError("Profil belum bisa disimpan di browser. Coba lagi, ya.");
+        setError("Your profile couldn't be saved in this browser. Please try again.");
         return;
       }
       router.push("/swipe");
@@ -86,9 +86,9 @@ export default function OnboardingPage() {
         <StudyMatchLogo />
         <div className="mb-3 mt-7 flex items-center justify-between text-sm">
           <p className="font-medium text-foreground/80">{current.label}</p>
-          <p className="text-muted-foreground">{step + 1} dari {steps.length}</p>
+          <p className="text-muted-foreground">{step + 1} of {steps.length}</p>
         </div>
-        <div role="progressbar" aria-label="Progres melengkapi profil" aria-valuemin={0} aria-valuemax={steps.length} aria-valuenow={step + 1} aria-valuetext={`Langkah ${step + 1} dari ${steps.length}: ${current.label}`} className="flex gap-1.5">
+        <div role="progressbar" aria-label="Profile setup progress" aria-valuemin={0} aria-valuemax={steps.length} aria-valuenow={step + 1} aria-valuetext={`Step ${step + 1} of ${steps.length}: ${current.label}`} className="flex gap-1.5">
           {steps.map((item, index) => <span key={item.label} className={`h-1.5 flex-1 rounded-full ${index <= step ? "bg-primary" : "bg-muted"}`} />)}
         </div>
       </header>
@@ -102,36 +102,36 @@ export default function OnboardingPage() {
           {step === 0 && (
             <div className="space-y-5">
               <div>
-                <label htmlFor="name" className="mb-2 block text-sm font-semibold">Nama panggilan</label>
-                <input id="name" name="name" value={form.name} onChange={event => updateForm("name", event.target.value)} required maxLength={60} autoComplete="given-name" placeholder="Contoh: Alex" className={inputClass} />
+                <label htmlFor="name" className="mb-2 block text-sm font-semibold">Preferred name</label>
+                <input id="name" name="name" value={form.name} onChange={event => updateForm("name", event.target.value)} required maxLength={60} autoComplete="given-name" placeholder="e.g. Alex" className={inputClass} />
               </div>
               <div>
-                <label htmlFor="birth-date" className="mb-2 block text-sm font-semibold">Tanggal lahir</label>
+                <label htmlFor="birth-date" className="mb-2 block text-sm font-semibold">Date of birth</label>
                 <input id="birth-date" name="birthDate" type="date" value={form.birthDate} onChange={event => updateForm("birthDate", event.target.value)} required min="1900-01-01" max={today || undefined} autoComplete="bday" aria-describedby="age-hint" className={inputClass} />
               </div>
               <div className="flex items-center justify-between rounded-2xl bg-background px-4 py-3">
-                <p className="text-sm text-muted-foreground">Umur kamu</p>
-                <output htmlFor="birth-date" aria-live="polite" className="font-semibold text-foreground">{age === null ? "—" : `${age} tahun`}</output>
+                <p className="text-sm text-muted-foreground">Your age</p>
+                <output htmlFor="birth-date" aria-live="polite" className="font-semibold text-foreground">{age === null ? "—" : `${age} years old`}</output>
               </div>
-              <p id="age-hint" className="text-sm leading-relaxed text-muted-foreground">Umur dihitung otomatis dari tanggal lahirmu.</p>
+              <p id="age-hint" className="text-sm leading-relaxed text-muted-foreground">Your age is calculated from your date of birth.</p>
             </div>
           )}
 
           {step === 1 && <EducationFields value={form} requiredLevel levelId="education" onChange={(education: EducationValue) => { setForm(current => ({ ...current, ...education })); setError(""); }} />}
 
-          {step === 2 && <Choices hideLabel label="Tujuan di StudyMatch" name="purposes" options={purposeOptions} selected={form.purposes} onChange={values => updateForm("purposes", values)} />}
-          {step === 3 && <Choices hideLabel label="Hobi dan minat" name="hobbies" options={interests} selected={form.hobbies} onChange={values => updateForm("hobbies", values)} />}
-          {step === 4 && <SubjectChoices hideLabel label="Ilmu yang dikuasai" name="skills" options={subjects} selected={form.skills} customTags={form.customTags ?? []} onChange={(values, tags) => updateSubjects("skills", values, tags)} />}
-          {step === 5 && <SubjectChoices hideLabel label="Ilmu yang ingin dipelajari" name="goals" options={subjects} selected={form.goals} customTags={form.customTags ?? []} onChange={(values, tags) => updateSubjects("goals", values, tags)} />}
+          {step === 2 && <Choices hideLabel label="Goals on StudyMatch" name="purposes" options={purposeOptions} selected={form.purposes} onChange={values => updateForm("purposes", values)} />}
+          {step === 3 && <Choices hideLabel label="Hobbies & interests" name="hobbies" options={interests} selected={form.hobbies} onChange={values => updateForm("hobbies", values)} />}
+          {step === 4 && <SubjectChoices hideLabel label="Subjects I can help with" name="skills" options={subjects} selected={form.skills} customTags={form.customTags ?? []} onChange={(values, tags) => updateSubjects("skills", values, tags)} />}
+          {step === 5 && <SubjectChoices hideLabel label="Subjects I want to learn" name="goals" options={subjects} selected={form.goals} customTags={form.customTags ?? []} onChange={(values, tags) => updateSubjects("goals", values, tags)} />}
           {error && <p role="alert" className="mt-4 text-sm text-red-600">{error}</p>}
         </div>
 
         <footer className="sticky bottom-0 border-t border-border bg-card px-6 pt-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] sm:rounded-b-3xl">
           <div className="flex gap-3">
-            {step > 0 && <button type="button" onClick={() => { setError(""); setStep(step - 1); }} className="min-h-12 rounded-2xl border border-input px-5 text-sm font-semibold text-foreground/80 hover:bg-background focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">Kembali</button>}
-            <button type="submit" className={`min-h-12 flex-1 rounded-2xl px-5 py-3 font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${step === steps.length - 1 ? "bg-accent text-accent-foreground hover:bg-accent/85" : "bg-primary text-primary-foreground hover:bg-primary/90"}`}>{step === steps.length - 1 ? "Mulai cari teman" : "Lanjut"}</button>
+            {step > 0 && <button type="button" onClick={() => { setError(""); setStep(step - 1); }} className="min-h-12 rounded-2xl border border-input px-5 text-sm font-semibold text-foreground/80 hover:bg-background focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">Back</button>}
+            <button type="submit" className={`min-h-12 flex-1 rounded-2xl px-5 py-3 font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${step === steps.length - 1 ? "bg-accent text-accent-foreground hover:bg-accent/85" : "bg-primary text-primary-foreground hover:bg-primary/90"}`}>{step === steps.length - 1 ? "Find study partners" : "Continue"}</button>
           </div>
-          <p className="mt-3 text-center text-xs leading-relaxed text-muted-foreground">{step === steps.length - 1 ? "Profilmu akan disimpan di browser ini." : "Sedikit lagi menuju teman belajar barumu."}</p>
+          <p className="mt-3 text-center text-xs leading-relaxed text-muted-foreground">{step === steps.length - 1 ? "Your profile will be saved in this browser." : "You're one step closer to your next study partner."}</p>
         </footer>
       </form>
     </div>
