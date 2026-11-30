@@ -1,17 +1,79 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { readBrowserValue as read, writeBrowserValue as write, useBrowserValue } from "@/lib/browser-storage";
 import { students } from "@/lib/dummy-data";
 import { educationLevels, emptyProfile, hobbyOptions, MAX_PROFILE_STORIES, MAX_STORY_PHOTO_LENGTH, purposeOptions, storyCategories, type Profile, type ProfilePreviewSettings, type ProfileStory } from "@/lib/profile-data";
 import { normalizeProfilePhoto } from "@/lib/profile-photo";
 import { normalizeProfilePreview } from "@/lib/profile-preview";
 import { normalizeCustomProfileTags, normalizeSubjectChoices } from "@/lib/custom-profile-tags";
+import { isSupabaseConfigured } from "@/lib/supabase/config";
 
 const PROFILE_KEY = "studymatch.profile.v1";
 const PROFILE_NAME_KEY = "studymatch.profile-name.v1";
 export const LIKES_KEY = "studymatch.likes.v1";
 const BLOCKED_STUDENTS_KEY = "studymatch.blocked-students.v1";
 const studentIds = new Set(students.map(student => student.id));
+
+export type ProfileSyncResult = "saved" | "local-only" | "failed";
+
+let profileRevision = 0;
+let remoteHydration: Promise<void> | null = null;
+let lastHydrationAt = 0;
+let remoteSaveQueue: Promise<ProfileSyncResult> = Promise.resolve("local-only");
+
+async function sendProfileToServer(profile: Profile): Promise<ProfileSyncResult> {
+  if (!isSupabaseConfigured()) return "local-only";
+  try {
+    const response = await fetch("/api/profile", {
+      method: "PUT",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ profile }),
+    });
+    if (response.status === 401) return "local-only";
+    return response.ok ? "saved" : "failed";
+  } catch {
+    return "failed";
+  }
+}
+
+function queueProfileSave(profile: Profile) {
+  const snapshot = JSON.parse(JSON.stringify(profile)) as Profile;
+  remoteSaveQueue = remoteSaveQueue.catch(() => "failed" as const)
+    .then(() => sendProfileToServer(snapshot));
+}
+
+export function syncProfileToSupabase() {
+  return remoteSaveQueue;
+}
+
+function hydrateProfileFromServer() {
+  if (!isSupabaseConfigured()) return Promise.resolve();
+  if (remoteHydration) return remoteHydration;
+  if (Date.now() - lastHydrationAt < 2_000) return Promise.resolve();
+
+  const revisionAtStart = profileRevision;
+  remoteHydration = (async () => {
+    try {
+      const response = await fetch("/api/profile", { cache: "no-store" });
+      if (!response.ok) return;
+      const result: unknown = await response.json();
+      if (!result || typeof result !== "object" || !("profile" in result)) return;
+      const remoteProfile = (result as { profile: unknown }).profile;
+      if (!remoteProfile || typeof remoteProfile !== "object" || revisionAtStart !== profileRevision) return;
+      const normalized = parseProfile(JSON.stringify(remoteProfile), null);
+      if (!normalized.name) return;
+      profileRevision++;
+      write(PROFILE_KEY, JSON.stringify(normalized));
+    } catch {
+      // Keep the browser copy available if the profile endpoint is temporarily unreachable.
+    }
+  })().finally(() => {
+    lastHydrationAt = Date.now();
+    remoteHydration = null;
+  });
+  return remoteHydration;
+}
 
 function parseLikes(value: string | null): string[] {
   try {
@@ -121,7 +183,15 @@ function parseProfile(value: string | null, legacyName: string | null): Profile 
 export function useProfile() {
   const record = useBrowserValue(PROFILE_KEY);
   const legacy = useBrowserValue(PROFILE_NAME_KEY);
-  return { profile: parseProfile(record.value, legacy.value), isReady: record.isReady && legacy.isReady };
+  const [serverReady, setServerReady] = useState(!isSupabaseConfigured());
+  useEffect(() => {
+    if (!isSupabaseConfigured()) return;
+    let active = true;
+    setServerReady(false);
+    void hydrateProfileFromServer().finally(() => { if (active) setServerReady(true); });
+    return () => { active = false; };
+  }, []);
+  return { profile: parseProfile(record.value, legacy.value), isReady: record.isReady && legacy.isReady && serverReady };
 }
 
 export function useProfileName() {
@@ -132,20 +202,24 @@ export function useProfileName() {
 export function saveProfile(profile: Profile) {
   if (!profile.name.trim() || profile.name.trim().length > 60) return false;
   const normalized = parseProfile(JSON.stringify(profile), null);
-  return write(PROFILE_KEY, JSON.stringify(normalized));
+  if (!write(PROFILE_KEY, JSON.stringify(normalized))) return false;
+  profileRevision++;
+  queueProfileSave(normalized);
+  return true;
 }
 
 export function saveProfileMedia(media: Partial<Pick<Profile, "photo" | "stories">>) {
   const current = parseProfile(read(PROFILE_KEY), read(PROFILE_NAME_KEY));
-  return write(PROFILE_KEY, JSON.stringify({ ...current,
+  const updated = { ...current,
     photo: "photo" in media ? normalizeProfilePhoto(media.photo) : current.photo,
     stories: "stories" in media ? parseStories(media.stories) : current.stories,
-  }));
+  };
+  return saveProfile(updated);
 }
 
 export function saveProfilePreview(preview: ProfilePreviewSettings) {
   const current = parseProfile(read(PROFILE_KEY), read(PROFILE_NAME_KEY));
-  return write(PROFILE_KEY, JSON.stringify({ ...current, preview: normalizeProfilePreview(preview, current) }));
+  return saveProfile({ ...current, preview: normalizeProfilePreview(preview, current) });
 }
 
 export function appendProfileStories(stories: ProfileStory[]) {
@@ -168,7 +242,11 @@ export function removeProfileStory(id: string) {
 
 export function saveProfileName(name: string) {
   const trimmed = name.trim();
-  return trimmed.length > 0 && trimmed.length <= 60 && saveProfile({ ...parseProfile(read(PROFILE_KEY), read(PROFILE_NAME_KEY)), name: trimmed });
+  if (!trimmed || trimmed.length > 60) return false;
+  // Auth metadata is a provisional local fallback. The complete profile is synced
+  // after onboarding or an explicit profile edit, so this must not overwrite a saved row.
+  const current = parseProfile(read(PROFILE_KEY), read(PROFILE_NAME_KEY));
+  return write(PROFILE_KEY, JSON.stringify({ ...current, name: trimmed }));
 }
 
 export function getInitials(name: string | null) {

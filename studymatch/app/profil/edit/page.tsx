@@ -10,7 +10,7 @@ import { ProfileChoices } from "@/components/profile-choices";
 import { SubjectChoices } from "@/components/subject-choices";
 import { ProfileStoriesEditor } from "@/components/profile-stories-editor";
 import { ProfileMainPhotoEditor } from "@/components/profile-main-photo-editor";
-import { saveProfile, useProfile } from "@/lib/browser-store";
+import { saveProfile, syncProfileToSupabase, useProfile } from "@/lib/browser-store";
 import { hobbyOptions, purposeOptions, subjectOptions, type CustomProfileTag, type CustomSubjectField, type Profile } from "@/lib/profile-data";
 
 type ProfileFields = Pick<Profile, "name" | "bio" | "education" | "school" | "schoolId" | "major" | "majorId" | "purposes" | "hobbies" | "skills" | "goals" | "customTags">;
@@ -32,7 +32,7 @@ function ProfileEditor({ profile }: { profile: Profile }) {
     setDraft(current => ({ ...current, [field]: values, customTags: [...(current.customTags ?? []).filter(tag => tag.field !== field), ...tags] }));
     setError("");
   }
-  function submit(event: FormEvent<HTMLFormElement>) {
+  async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!draft.name.trim()) {
       setError("Please enter your name.");
@@ -41,6 +41,10 @@ function ProfileEditor({ profile }: { profile: Profile }) {
     }
     if (!saveProfile({ ...profile, ...draft })) {
       setError("Your profile couldn't be saved in this browser. Please try again.");
+      return;
+    }
+    if (await syncProfileToSupabase() === "failed") {
+      setError("Your changes are saved on this device, but couldn't sync to Supabase. Apply the profiles SQL setup, then try again.");
       return;
     }
     router.push("/profil");

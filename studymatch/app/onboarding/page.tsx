@@ -4,7 +4,7 @@ import { useEffect, useRef, useState, type FormEvent } from "react";
 import { useRouter } from "next/navigation";
 import { StudyMatchLogo } from "@/components/app-header";
 import { BookOpen, GraduationCap, Heart, Sparkles, Target, UserRound } from "lucide-react";
-import { saveProfile, useProfile } from "@/lib/browser-store";
+import { saveProfile, syncProfileToSupabase, useProfile } from "@/lib/browser-store";
 import { EducationFields } from "@/components/education-fields";
 import type { EducationValue } from "@/lib/education-options";
 import { ProfileChoices as Choices } from "@/components/profile-choices";
@@ -54,11 +54,15 @@ export default function OnboardingPage() {
   }, []);
 
   useEffect(() => {
+    if (profile.name) setForm(current => current.name ? current : { ...current, name: profile.name });
+  }, [profile.name]);
+
+  useEffect(() => {
     headingRef.current?.focus({ preventScroll: true });
     window.scrollTo({ top: 0, behavior: "instant" });
   }, [step]);
 
-  function next(event: FormEvent<HTMLFormElement>) {
+  async function next(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (step === 0 && !form.name.trim()) {
       setError("Please enter your preferred name.");
@@ -72,6 +76,10 @@ export default function OnboardingPage() {
     if (step === steps.length - 1) {
       if (!saveProfile({ ...profile, ...form })) {
         setError("Your profile couldn't be saved in this browser. Please try again.");
+        return;
+      }
+      if (await syncProfileToSupabase() === "failed") {
+        setError("Your profile is saved on this device, but couldn't sync to Supabase. Apply the profiles SQL setup, then try again.");
         return;
       }
       router.push("/swipe");
@@ -131,7 +139,7 @@ export default function OnboardingPage() {
             {step > 0 && <button type="button" onClick={() => { setError(""); setStep(step - 1); }} className="min-h-12 rounded-2xl border border-input px-5 text-sm font-semibold text-foreground/80 hover:bg-background focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary">Back</button>}
             <button type="submit" className={`min-h-12 flex-1 rounded-2xl px-5 py-3 font-semibold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${step === steps.length - 1 ? "bg-accent text-accent-foreground hover:bg-accent/85" : "bg-primary text-primary-foreground hover:bg-primary/90"}`}>{step === steps.length - 1 ? "Find study partners" : "Continue"}</button>
           </div>
-          <p className="mt-3 text-center text-xs leading-relaxed text-muted-foreground">{step === steps.length - 1 ? "Your profile will be saved in this browser." : "You're one step closer to your next study partner."}</p>
+          <p className="mt-3 text-center text-xs leading-relaxed text-muted-foreground">{step === steps.length - 1 ? "Your profile syncs to your account when you're signed in." : "You're one step closer to your next study partner."}</p>
         </footer>
       </form>
     </div>
