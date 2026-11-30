@@ -1,9 +1,9 @@
 // Shared labels for interest, opening messages, and reply-based matches.
 export const connectionCopy = {
   interested: "Show interest",
-  interestedTab: "Interested",
+  matchesTab: "Matches",
   pass: "Pass",
-  interestsTitle: "Interested in you",
+  matchesTitle: "Matches",
   opening: "Opening message",
   sendOpening: "Send an opening message",
   waiting: "Waiting for a reply",

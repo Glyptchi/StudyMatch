@@ -2,13 +2,13 @@
 
 import Link, { useLinkStatus } from "next/link";
 import { usePathname } from "next/navigation";
-import { Compass, Layers, LoaderCircle, MessageCircle, UserRound, UserRoundPlus, type LucideIcon } from "lucide-react";
+import { BookOpen, Compass, Layers, LoaderCircle, MessageCircle, UserRound, type LucideIcon } from "lucide-react";
 import { connectionCopy } from "@/lib/connection-copy";
 
 const links = [
   { href: "/swipe", label: "Swipe", icon: Layers },
   { href: "/explore", label: "Explore", icon: Compass },
-  { href: "/interests", label: connectionCopy.interestedTab, icon: UserRoundPlus },
+  { href: "/interests", label: connectionCopy.matchesTab, icon: BookOpen },
   { href: "/chat", label: "Chat", icon: MessageCircle },
   { href: "/profil", label: "Profile", icon: UserRound },
 ];
